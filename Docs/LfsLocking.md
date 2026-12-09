@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Git LFS File Locking — Team Setup Guide</title>
+<title>Git LFS File Locking - Team Setup Guide</title>
 <style>
 body{background:#f6f7f9;color:#1a1a2e;font-family:"Segoe UI",Arial,sans-serif;max-width:900px;margin:0 auto;padding:32px;line-height:1.6;}
 h1{font-size:26px;border-bottom:3px solid #2d6cdf;padding-bottom:8px;}
@@ -23,10 +23,10 @@ th{background:#eef1f8;}
 </style>
 </head>
 <body>
-<h1>Git LFS File Locking — Team Setup Guide</h1>
+<h1>Git LFS File Locking - Team Setup Guide</h1>
 <p><strong>Don't Trust The Levels</strong> · COMP 4900SEF group project · 6 members, single <code>main</code> branch</p>
 
-<p>UE4 blueprints (<code>.uasset</code>) and maps (<code>.umap</code>) are binary — Git <strong>cannot merge them</strong>. If two people edit the same file, one person's work is silently destroyed. This guide sets up <strong>Git LFS File Locking</strong>: files are read-only by default; the editor locks a file the moment you edit it; teammates see a red warning and are refused.</p>
+<p>UE4 blueprints (<code>.uasset</code>) and maps (<code>.umap</code>) are binary - Git <strong>cannot merge them</strong>. If two people edit the same file, one person's work is silently destroyed. This guide sets up <strong>Git LFS File Locking</strong>: files are read-only by default; the editor locks a file the moment you edit it; teammates see a red warning and are refused.</p>
 
 <div class="zh">
 <p><strong>機制摘要（原文說明）：</strong>藍圖與地圖為二進制檔案，Git 無法合併。專案統一採用「單一主分支 + Git LFS 自動唯讀鎖定」模式：Pull 後檔案自動唯讀 → 編輯器修改瞬間自動向雲端請求鎖定 → 成功後解除唯讀；已被他人鎖定的檔案會紅字警告並拒絕編輯。完成修改後盡快 Commit &amp; Push 以釋放鎖定。</p>
@@ -58,7 +58,7 @@ attrib +R Content\DontTrustTheLevels\Player\Blueprints\BP_Player.uasset &amp; re
 <li>Unreal Editor → top-right <strong>Source Control</strong> icon → <strong>Connect to Source Control</strong></li>
 <li>Provider: <strong>Git</strong></li>
 <li>Repository: auto-detected (<code>C:\dtl</code>) · User Name: <strong>your GitHub username</strong></li>
-<li>✓ <strong>Use Git LFS Locking (required for collaborative workflow)</strong> ← <em>this is the critical checkbox</em></li>
+<li> <strong>Use Git LFS Locking (required for collaborative workflow)</strong> ← <em>this is the critical checkbox</em></li>
 <li>Accept Settings → status icon turns green</li>
 </ol>
 <p>After connecting, Content Browser icons: <span style="color:#2f9f5f">●</span> green padlock = locked by <strong>you</strong> (editable) · <span style="color:#d93025">●</span> red padlock = locked by <strong>someone else</strong> (read-only, editor refuses changes) · no padlock = not locked.</p>
@@ -70,20 +70,20 @@ attrib +R Content\DontTrustTheLevels\Player\Blueprints\BP_Player.uasset &amp; re
 <tr><th>Step</th><th>What happens</th><th>Who does what</th></tr>
 <tr><td>1. Pull</td><td>All LFS files flip to <strong>read-only</strong></td><td>automatic</td></tr>
 <tr><td>2. Edit a blueprint</td><td>Editor sends a <strong>lock request</strong> to GitHub the moment you change something; on success the file unlocks locally</td><td>automatic (with Source Control connected)</td></tr>
-<tr><td>3. Teammate edits the same file</td><td>Their editor shows <strong>red warning and refuses</strong> — the file stays read-only</td><td>automatic</td></tr>
+<tr><td>3. Teammate edits the same file</td><td>Their editor shows <strong>red warning and refuses</strong> - the file stays read-only</td><td>automatic</td></tr>
 <tr><td>4. Commit &amp; push</td><td>Your lock is <strong>released</strong> when the commit that includes the file is pushed</td><td>you, ASAP after testing</td></tr>
 </table>
 
 <div class="warn">
-<strong>⚠️ Locks are per-file and per-person.</strong> Lock what you edit, release what you finish. Do not hold locks overnight after you've pushed — push releases them automatically, but if you edited without pushing, run <code>git lfs locks</code> to check what you're holding.
+<strong>Note: Locks are per-file and per-person.</strong> Lock what you edit, release what you finish. Do not hold locks overnight after you've pushed - push releases them automatically, but if you edited without pushing, run <code>git lfs locks</code> to check what you're holding.
 </div>
 
 <h2>3. Manual lock commands (fallback / power users)</h2>
 
-<pre><code>git lfs locks                          :: see all locks (who holds what)
+<pre><code>git lfs locks :: see all locks (who holds what)
 git lfs lock Content/DontTrustTheLevels/Player/Blueprints/BP_Player.uasset
 git lfs unlock Content/DontTrustTheLevels/Player/Blueprints/BP_Player.uasset
-git lfs unlock --id=123                :: unlock by lock ID (admin/unlock)
+git lfs unlock --id=123 :: unlock by lock ID (admin/unlock)
 </code></pre>
 
 <h2>4. Rules for the team</h2>
@@ -91,10 +91,10 @@ git lfs unlock --id=123                :: unlock by lock ID (admin/unlock)
 <div class="ok">
 <ul>
 <li><strong>One pillar = one folder = one owner.</strong> The lock system is the safety net, not an excuse to co-edit assets.</li>
-<li><strong>Connect Source Control BEFORE editing.</strong> If the lock icon doesn't appear when you edit a blueprint, your changes are unprotected — stop, connect, retry.</li>
+<li><strong>Connect Source Control BEFORE editing.</strong> If the lock icon doesn't appear when you edit a blueprint, your changes are unprotected - stop, connect, retry.</li>
 <li><strong>Commit &amp; push promptly after testing.</strong> Locks release on push; holding a lock for days blocks the team.</li>
 <li><strong>Never edit .umap files you don't own.</strong> Level maps are the most-contested files; use per-person levels.</li>
-<li><strong>Split logic into Actor Components.</strong> Avoid one giant player blueprint — separate components lock separately, so two people can work on the same character in parallel files.</li>
+<li><strong>Split logic into Actor Components.</strong> Avoid one giant player blueprint - separate components lock separately, so two people can work on the same character in parallel files.</li>
 <li><strong>Editor closed before <code>git pull</code>.</strong> Read-only flags can't flip while UE4 holds file handles.</li>
 </ul>
 </div>
@@ -103,7 +103,7 @@ git lfs unlock --id=123                :: unlock by lock ID (admin/unlock)
 
 <table>
 <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
-<tr><td>Editor edits a file with no lock prompt</td><td>Source Control not connected, or "Use Git LFS Locking" unchecked</td><td>Reconnect with the Locking checkbox ✓</td></tr>
+<tr><td>Editor edits a file with no lock prompt</td><td>Source Control not connected, or "Use Git LFS Locking" unchecked</td><td>Reconnect with the Locking checkbox </td></tr>
 <tr><td>"File is read-only" when YOU try to save</td><td>Someone else holds the lock (red padlock)</td><td>Wait, or ask them to unlock; never attrib -R manually</td></tr>
 <tr><td><code>git lfs lock</code> fails "not found"</td><td>File path typo or file not LFS-tracked</td><td>Check <code>git lfs ls-files | findstr filename</code></td></tr>
 <tr><td>Push rejected "LFS lock verification failed"</td><td>You're pushing a file locked by someone else</td><td>Pull, coordinate, or <code>git lfs unlock --id=...</code> with their consent</td></tr>
@@ -113,11 +113,11 @@ git lfs unlock --id=123                :: unlock by lock ID (admin/unlock)
 <h2>6. What this repo now has (the actual config)</h2>
 
 <pre><code>.gitattributes
-  *.uasset  ... lockable
-  *.umap    ... lockable
-  *.png     ... lockable       (source art)
-  *.psd     ... lockable
-.lfsconfig [lfs]  locks.verify = true   (push refuses unlocked modified files)</code></pre>
+ *.uasset ... lockable
+ *.umap ... lockable
+ *.png ... lockable (source art)
+ *.psd ... lockable
+.lfsconfig [lfs] locks.verify = true (push refuses unlocked modified files)</code></pre>
 
 <p>Source: <a href="https://github.com/git-lfs/git-lfs/blob/main/docs/locking.md">Git LFS locking docs</a> · UE4 Git LFS 2 setup: <a href="https://github.com/SRombauts/UE4GitPlugin">SRombauts/UE4GitPlugin</a></p>
 

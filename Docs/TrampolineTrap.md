@@ -1,6 +1,6 @@
 # BP_Trap_Trampoline - build guide
 
-**Status (19 Nov 2026)** — Design and editor build guide for Unreal Engine 4.27.2. The art is present in `feature/Wing` at `5b29147`. This guide records the current build settings. Verify the cases in §7 in PIE before submitting.
+**Status (19 Nov 2026)** - Design and editor build guide for Unreal Engine 4.27.2. The art is present in `feature/Wing` at `5b29147`. This guide records the current build settings. Verify the cases in §7 in PIE before submitting.
 
 The trampoline is a player-only, reusable bounce pad. Use a child of `BP_TrapBase` so it follows the trap asset structure. Build and test it on a flat floor.
 
