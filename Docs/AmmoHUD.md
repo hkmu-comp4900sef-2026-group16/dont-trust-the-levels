@@ -22,11 +22,11 @@ walk into BP_AmmoPickup        -> Ammo = Ammo + 5, pickup destroys itself
 Why this shape:
 
 - `Ammo` lives on **BP_Player**, so a level load or a death reload creates a
-  fresh pawn and the counter is 3 again for free. No reset code anywhere.
+ fresh pawn and the counter is 3 again for free. No reset code anywhere.
 - The fire gate reuses the existing `Can Fire` branch in the `Shoot` graph, so
-  the Jammed effect keeps working and an empty gun is *not* a jam.
+ the Jammed effect keeps working and an empty gun is *not* a jam.
 - The pickup calls one function (`AddAmmo`) instead of writing the player's
-  variable directly. Later "max ammo" or "ammo type" rules change one function.
+ variable directly. Later "max ammo" or "ammo type" rules change one function.
 
 ---
 
@@ -129,13 +129,13 @@ left there for exactly this.
 ### 5.1 Designer
 
 1. Select `WeaponStatusPanel` -> Details -> **Visibility = Self Hit Test
-   Invisible** (visible, but it never eats mouse clicks).
+ Invisible** (visible, but it never eats mouse clicks).
 2. Drag a **Text** block into `WeaponStatusPanel`, rename it **`AmmoText`**.
 3. `AmmoText` details:
-   - Text: `AMMO 3` (placeholder; the binding replaces it at runtime)
-   - Font Size: `28`
-   - Justification: **Right**
-   - Outline Size: `2`, Outline Color: black (so it reads over any background)
+ - Text: `AMMO 3` (placeholder; the binding replaces it at runtime)
+ - Font Size: `28`
+ - Justification: **Right**
+ - Outline Size: `2`, Outline Color: black (so it reads over any background)
 4. Optional: a second Text block under it for a future weapon name.
 
 **Anchoring - do this or the text drifts when the window resizes.** Select
@@ -325,7 +325,7 @@ in. Do not add that until the base behaviour is tested.
 2. Fire once -> HUD shows `2`, exactly one bullet spawned.
 3. Fire three times -> `1`, `0`; the total is exactly three bullets.
 4. At `0`, press LMB repeatedly -> **no bullet, no sound of a shot, no jam
-   switch**; HUD stays `0`.
+ switch**; HUD stays `0`.
 5. Walk into a pickup -> HUD shows `5`, the pickup disappears.
 6. Walk past a pickup without touching its box -> nothing happens.
 7. Two pickups in a row -> `3 -> 8 -> 13`.
@@ -333,7 +333,7 @@ in. Do not add that until the base behaviour is tested.
 9. Die in a pit -> level reloads -> `AMMO 3`.
 10. Let an enemy walk through a pickup -> pickup stays, enemy unaffected.
 11. Switch to a Jammed effect (`4`) with ammo left -> still cannot fire (jam
-    wins); switch back to Basic -> fires and spends ammo.
+ wins); switch back to Basic -> fires and spends ammo.
 12. Compile both Blueprints with no errors or warnings.
 
 ---
@@ -353,10 +353,10 @@ It is read-only and checks:
 - the `Shoot` branch is gated by an `AND` that contains `Ammo > 0`
 - the spawn is followed by a `Set Ammo` that subtracts 1
 - `WBP_LevelHUD` has `AmmoText` inside `WeaponStatusPanel`, the panel is not
-  collapsed, and the text is bound to a function that reads `Ammo`
+ collapsed, and the text is bound to a function that reads `Ammo`
 - `BP_AmmoPickup` has `PickupBox` (OverlapAllDynamic, overlap events on),
-  `AmmoAmount` default `5`, and the overlap -> `AddAmmo` -> `Destroy Actor`
-  chain
+ `AmmoAmount` default `5`, and the overlap -> `AddAmmo` -> `Destroy Actor`
+ chain
 - the sprite/texture assets exist with the documented settings
 
 `PENDING` means "not built yet"; `FAIL` means "built but contradicts this

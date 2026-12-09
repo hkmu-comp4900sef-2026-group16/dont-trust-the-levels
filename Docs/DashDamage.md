@@ -6,19 +6,19 @@
 **Goal:** dashing is a dodge **and** an attack:
 
 - The player passes through normal enemies, trap triggers, enemy projectiles
-  and toxic puddles during the dash.
+ and toxic puddles during the dash.
 - The **Spike Turtle** is the exception: its capsule still blocks the dash.
 - A dash deals **1 damage** to each enemy it passes through, once per dash.
-  Damage uses the same eligibility gate as a bullet, so an invulnerable phase
-  (spikes-out turtle, hidden Ghost, ON Floating Skull, Rhino, Snail shell)
-  takes nothing.
+ Damage uses the same eligibility gate as a bullet, so an invulnerable phase
+ (spikes-out turtle, hidden Ghost, ON Floating Skull, Rhino, Snail shell)
+ takes nothing.
 - Dash damage carries the **`BP_DamageType_Dash`** marker. The enemy still
-  loses health, flashes, plays its hit animation and dies normally, but it
-  **does not receive the normal knockback**; a dash must not shove an enemy
-  along the dash direction. Bullets keep their normal knockback.
+ loses health, flashes, plays its hit animation and dies normally, but it
+ **does not receive the normal knockback**; a dash must not shove an enemy
+ along the dash direction. Bullets keep their normal knockback.
 - The player is invincible for a few frames at the start of the dash. When the
-  i-frame window ends, collision is restored. If the player is still inside a
-  dangerous enemy at that moment, the player dies.
+ i-frame window ends, collision is restored. If the player is still inside a
+ dangerous enemy at that moment, the player dies.
 
 This builds on `DashAiming.md`. That document owns movement, aim and the
 `Dash` input; this one only adds the collision / damage layer.
@@ -77,7 +77,7 @@ That makes the player pass through:
 It deliberately does **not** touch `Pawn`:
 
 - normal enemies are `Pawn = Overlap`, so the player already passes through
-  them and the player capsule still receives `BeginOverlap` events;
+ them and the player capsule still receives `BeginOverlap` events;
 - the Spike Turtle is `Pawn = Block`, so it still stops the dash.
 
 It also leaves `WorldStatic` alone, so walls and the real floor still stop the
@@ -390,9 +390,9 @@ Expected:
 
 - `BP_Player` capsule: profile `Pawn`, object type `PAWN`, `Pawn = BLOCK`.
 - `BP_Player` sprite: profile `CharacterMesh`, object type `PAWN`,
-  `WorldDynamic = BLOCK` (this is why the sprite must be changed too).
+ `WorldDynamic = BLOCK` (this is why the sprite must be changed too).
 - `BP_SpikeTurtle.CollisionCylinder`: profile `Custom`, object type `PAWN`,
-  `Pawn = BLOCK`.
+ `Pawn = BLOCK`.
 - `BP_SpikeTurtle.ContactBox`: object type `WORLD_DYNAMIC`, `Pawn = OVERLAP`.
 - `BP_Trap...Trigger` / `TriggerBox`: object type `WORLD_DYNAMIC`.
 - `BP_Trap_FakeFloor.FloorBox`: object type `WORLD_STATIC`.
@@ -432,19 +432,19 @@ FAIL is `dash damage type`. The two turtle rows are PENDING, not FAIL, when
 Fresh export of `BP_Player` should contain:
 
 - variables `bDashInvincible`, `DashIFrameDuration`, `DashDamage`,
-  `DashHitActor`;
+ `DashHitActor`;
 - functions `BeginDashInvincibility`, `TryDashDamage`,
-  `EndDashInvincibility`;
+ `EndDashInvincibility`;
 - `SetCollisionResponseToChannel` on `CapsuleComponent` with
-  `ECC_WorldDynamic` / `ECC_PhysicsBody`, `Ignore` at start and `Block` at end;
+ `ECC_WorldDynamic` / `ECC_PhysicsBody`, `Ignore` at start and `Block` at end;
 - `Sprite -> Set Collision Enabled` `NoCollision` at start and `QueryOnly` at
-  end;
+ end;
 - `GetAllActorsWithTag("Enemy.Hazard")` + `IgnoreActorWhenMoving` true/false;
 - `Set Timer by Function Name("EndDashInvincibility", DashIFrameDuration)`;
 - `GetOverlappingActors`, `Actor Has Tag("Enemy")`, `Array Contains`,
-  `Add Unique`, `ApplyDamage`;
+ `Add Unique`, `ApplyDamage`;
 - the `ApplyDamage` node's `DamageTypeClass` default contains
-  `BP_DamageType_Dash`;
+ `BP_DamageType_Dash`;
 - `Kill Logic`'s first condition contains `bDashInvincible`.
 
 The no-knockback half has its own checker:
@@ -454,12 +454,12 @@ exports both Blueprints and checks that:
 - `BP_DamageType_Dash` exists and is a child of `DamageType`;
 - `BP_Player.TryDashDamage.ApplyDamage.DamageTypeClass` points at it;
 - `BP_EnemyBase.EventGraph` links `DamageType -> Get Class -> Class Is Child
-  Of(BP_DamageType_Dash)` into a Branch;
+ Of(BP_DamageType_Dash)` into a Branch;
 - the Branch's True pin is empty (dash ends) and its False pin feeds
-  `SET bWasKnockedBack` (the existing chain); `LaunchCharacter` is still
-  present for ordinary damage;
+ `SET bWasKnockedBack` (the existing chain); `LaunchCharacter` is still
+ present for ordinary damage;
 - only `BP_EnemyBase` has a `ReceiveAnyDamage` graph, so no child needs a
-  duplicate branch.
+ duplicate branch.
 
 `Scripts/_verify_shooting.py` and `Scripts/_verify_effect_on_kill.py` remain
 the regression checks for the projectile and effect contracts.
@@ -494,12 +494,12 @@ graph edits (apply-damage type pin + enemy branch), compile and save both
 `BP_Player` and `BP_EnemyBase`, then run PIE §9.2 before committing.
 
 - Suggested message:
-  `feat(player): dash damage + i-frame pass-through, no dash knockback`
+ `feat(player): dash damage + i-frame pass-through, no dash knockback`
 - Files: `Content/DontTrustTheLevels/Player/Blueprints/BP_Player.uasset` ·
-  `Content/DontTrustTheLevels/Enemies/Blueprints/BP_EnemyBase.uasset` ·
-  `Content/DontTrustTheLevels/Player/Blueprints/BP_DamageType_Dash.uasset` ·
-  `Docs/DashDamage.md` · `Docs/DashAiming.md` · `Docs/Enemies.md`
+ `Content/DontTrustTheLevels/Enemies/Blueprints/BP_EnemyBase.uasset` ·
+ `Content/DontTrustTheLevels/Player/Blueprints/BP_DamageType_Dash.uasset` ·
+ `Docs/DashDamage.md` · `Docs/DashAiming.md` · `Docs/Enemies.md`
 - The Spike Turtle exception is still its `Pawn = Block` capsule; do not edit
-  `BP_SpikeTurtle` for this feature. Every enemy inherits the one
-  `BP_EnemyBase` AnyDamage branch.
+ `BP_SpikeTurtle` for this feature. Every enemy inherits the one
+ `BP_EnemyBase` AnyDamage branch.
 - Close the editor before `git add` / commit (`CLAUDE.md` hard rule 3).

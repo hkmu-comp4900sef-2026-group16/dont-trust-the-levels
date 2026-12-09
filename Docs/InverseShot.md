@@ -1,4 +1,4 @@
-# InverseShot.md — the inverse shot (the bullet leaves from the back)
+# InverseShot.md - the inverse shot (the bullet leaves from the back)
 
 **Status: built; one PIE regression open (13 Nov 2026).** `SpawnBehind` is on
 `BP_EffectBase`; all five children (`Basic`, `Ricochet`, `Heavy`, `Jammed`,
@@ -16,7 +16,7 @@ editor work; the scripted half (`Scripts/_make_shooting.py`) creates the child
 asset, writes its CDO defaults and appends it to the kill pool, and
 `Scripts/_verify_shooting.py` checks the result.
 
-**Known PIE issue — only the inverse shot moves the player.** The built fork
+**Known PIE issue - only the inverse shot moves the player.** The built fork
 spawns the bullet at `GunLoc - forward × 60`. `Gun` sits at relative X = ±50, so
 the inverse point is only **10uu** from the actor axis. The player capsule is
 **34uu** in radius and `BP_Projectile`'s Box is `BlockAllDynamic` with a 20uu
@@ -30,11 +30,11 @@ verifier cannot see this; the PIE-safe fix is §3.1, and
 
 **Visual build sheet:** open
 [`Scripts/inverse_fork_graph.html`](../Scripts/inverse_fork_graph.html) in a
-browser — panel 1 is the two wires to delete, panel 2 is the fork plus the
+browser - panel 1 is the two wires to delete, panel 2 is the fork plus the
 second clearance `Subtract` inside `Shoot`, panel 3 is the compile/save/verify
 checklist.
 
-**Before editing:** `git lfs lock` the assets you are about to touch —
+**Before editing:** `git lfs lock` the assets you are about to touch - 
 `Content/DontTrustTheLevels/Weapons/Blueprints/BP_EffectBase.uasset` (free
 today) and `BP_Effect_Inverse.uasset` once `_make_shooting.py` has created it
 (`LfsLocking.md`). **`BP_Player.uasset` is currently locked by `DC2828`**
@@ -69,28 +69,28 @@ chain in the `Shoot` collapsed graph of `BP_Player` learns one new choice.
 
 | | |
 |---|---|
-| New data | `BP_EffectBase.Spawn Behind` — bool, instance editable, default `false` |
-| New child | `BP_Effect_Inverse` — `Spawn Behind = true`, otherwise Basic numbers |
+| New data | `BP_EffectBase.Spawn Behind` - bool, instance editable, default `false` |
+| New child | `BP_Effect_Inverse` - `Spawn Behind = true`, otherwise Basic numbers |
 | New graph | 7–8 nodes in the `Shoot` collapsed graph (`BP_Player` EventGraph; two `Select`s, **two `Subtract`s for 120uu rear clearance**, one `Make Rotator`, one `Add/Compose (Rotator)`, one property get, and either one `Bool to Int` or two typed `Select Vector` / `Select Rotator` bool pins) |
-| Bullet | **untouched** — `BP_Projectile` / `Bounce` / the hit graph stay exactly as built |
+| Bullet | **untouched** - `BP_Projectile` / `Bounce` / the hit graph stay exactly as built |
 | Pool | append `BP_Effect_Inverse` as the 4th entry (`EffectSwitchOnKill.md` §2) |
-| Acquisition | **kill roll only** — `BP_Effect_Inverse` is the 4th pool entry; no number key |
-| Shot-dash | **removed** — LMB is Fire only; Dash is Spacebar only (normal shots must not move the player) |
+| Acquisition | **kill roll only** - `BP_Effect_Inverse` is the 4th pool entry; no number key |
+| Shot-dash | **removed** - LMB is Fire only; Dash is Spacebar only (normal shots must not move the player) |
 
 Owner split (`Structure.md` §4): the flag and the child are pillar 3 (the gun
 decides what the shot is); the `Shoot` collapsed graph in `BP_Player` is the pillar-1 fire chain that
-already owns the muzzle. No cross-pillar cast is added — the player reads a
+already owns the muzzle. No cross-pillar cast is added - the player reads a
 property off the effect instance it already holds in `Gun Effect`.
 
 ---
 
-## 1. `BP_EffectBase` — one new knob
+## 1. `BP_EffectBase` - one new knob
 
 Open `/Game/DontTrustTheLevels/Weapons/Blueprints/BP_EffectBase`.
 
 | Variable (UI) | Name to type | Type | Instance Editable | Default | Why |
 |---|---|---|---|---|---|
-| `Spawn Behind` | **`SpawnBehind`** | Boolean | ✓ | `false` | spawn this effect's bullet at the mirrored muzzle (`GunLoc − forward×60`) with the rotation pitched 180°, so it leaves from the back and travels down the aim line |
+| `Spawn Behind` | **`SpawnBehind`** | Boolean | | `false` | spawn this effect's bullet at the mirrored muzzle (`GunLoc − forward×60`) with the rotation pitched 180°, so it leaves from the back and travels down the aim line |
 
 My Blueprint → **Variables → +** → type **`SpawnBehind`** (one word; the editor
 renders it as "Spawn Behind", exactly like `CanFire` renders as "Can Fire") →
@@ -101,7 +101,7 @@ type **Boolean** → Details → tick **Instance Editable** → default stays
 > `BP_Effect_Inverse`, `BP_Effect_Ricochet`, `BP_Effect_Heavy` and
 > `BP_Effect_Jammed` are *siblings*; a variable added to Basic is invisible to
 > the others. If the knob already exists on `BP_Effect_Basic`, **delete it
-> there first**, then add `SpawnBehind` to `BP_EffectBase` — do not duplicate
+> there first**, then add `SpawnBehind` to `BP_EffectBase` - do not duplicate
 > it. `_verify_shooting.py` prints `PENDING BP_EffectBase.SpawnBehind` and names
 > the child that owns the stray copy until this is fixed.
 >
@@ -118,19 +118,19 @@ and keeps the normal muzzle shot with no edit.
 
 `Gun Effect` is the live instance of the class (`BP_Player::Set Effect Class`
 spawns it), so reading the flag off `Gun Effect` flips the same frame the class
-is switched — exactly like the existing `Can Fire` gate in `Shoot`.
+is switched - exactly like the existing `Can Fire` gate in `Shoot`.
 
 ---
 
-## 2. `BP_Effect_Inverse` — the fifth child
+## 2. `BP_Effect_Inverse` - the fifth child
 
 The script creates the shell and writes the CDO defaults; by hand it is the
 60-second recipe in `ProjectileShooting.md`. Either run
 `Scripts/_make_shooting.py` (§6) or:
 
 1. Content Browser → right-click **BP_EffectBase** → **Create Child Blueprint
-   Class** → name it `BP_Effect_Inverse` → save in
-   `/Game/DontTrustTheLevels/Weapons/Blueprints/`.
+ Class** → name it `BP_Effect_Inverse` → save in
+ `/Game/DontTrustTheLevels/Weapons/Blueprints/`.
 2. **Class Defaults** → set:
 
 | Can Fire | Damage | Speed | Bounces | Gravity Scale | Can Hit Shooter | Spawn Behind | Reads as |
@@ -141,11 +141,11 @@ The script creates the shell and writes the CDO defaults; by hand it is the
 
 The child **inherits** `SpawnBehind` from the base; Class Defaults shows it
 under the parent's category. If the row is missing, the variable is still on
-`BP_Effect_Basic` — delete it there and add it to `BP_EffectBase` (§1) before
+`BP_Effect_Basic` - delete it there and add it to `BP_EffectBase` (§1) before
 setting it here.
 
 Why these values: same speed and damage as Basic so the only new thing is the
-direction. `Gravity Scale = 0` keeps the path a straight line — the *same
+direction. `Gravity Scale = 0` keeps the path a straight line - the *same
 ballistic*, reversed. If the effect should arc, gravity still pulls world-down
 while the bullet travels backwards, so the arc is **not** a mirror image; a
 negative gravity scale would make it float. Leave it at `0.0` unless that
@@ -158,7 +158,7 @@ copying values; the spawn fork does not care.)
 
 ---
 
-## 3. `BP_Player` EventGraph → `Shoot` (collapsed graph) — fork the spawn transform
+## 3. `BP_Player` EventGraph → `Shoot` (collapsed graph) - fork the spawn transform
 
 The fork is **built and verified**. The table below is the rebuild recipe, not a
 to-do list: the live `Shoot` graph has the two typed Selects with A = rear and
@@ -173,10 +173,10 @@ the current export, are:
 
 | Existing node | Where | What it feeds today |
 |---|---|---|
-| `K2_GetComponentLocation(Gun)` | ~944,768 | `Add` A — the gun's world location |
+| `K2_GetComponentLocation(Gun)` | ~944,768 | `Add` A - the gun's world location |
 | `K2_GetComponentRotation(Gun)` | ~960,912 | spawn **Rotation**, and `Get Forward Vector` |
 | `Get Forward Vector` | ~1280,960 | `Multiply` A |
-| `Multiply (Vector × Float)` | ~1568,976, B = `60.0` | `Add` B — the muzzle clearance |
+| `Multiply (Vector × Float)` | ~1568,976, B = `60.0` | `Add` B - the muzzle clearance |
 | `Add (Vector + Vector)` | ~1760,816 | spawn **Location** |
 | `Spawn Actor from Class` (`BP_Projectile`) | ~2160,592 | `SpawnTransform_Location` / `_Rotation` are split pins |
 | `Gun Effect` get → `Get Can Fire` | ~480,544 → ~656,544 | the existing fire gate |
@@ -190,7 +190,7 @@ rebuild; do not add a second copy of the fork.
 | 1 | **Get `Spawn Behind`** (property get on `BP_EffectBase`) | **Target** ← the existing `Gun Effect` get (the same node that feeds `Get Can Fire`; fan the wire out) · output = bool |
 | 2 | **Bool to Int** (`Conv_BoolToInt`) | **InBool** ← step 1 |
 | 3 | **Subtract** *(Vector − Vector)* | **A** ← `K2_GetComponentLocation(Gun)` · **B** ← the existing `forward × 60` result (fan out from the `Multiply` output) → the **first** rear point (`−60`) |
-| 4 | **Subtract** *(Vector − Vector)* — **PIE clearance** | **A** ← step 3 · **B** ← the **same** `forward × 60` result → the **safe** rear point (`−120`). Do **not** wire step 3 directly to the Select |
+| 4 | **Subtract** *(Vector − Vector)* - **PIE clearance** | **A** ← step 3 · **B** ← the **same** `forward × 60` result → the **safe** rear point (`−120`). Do **not** wire step 3 directly to the Select |
 | 5 | **Select** *(Vector)* | **Index** ← step 2 · **Option 0** ← the existing `Add` (muzzle) · **Option 1** ← step 4 → **Spawn Transform → Location** |
 | 6 | **Make Rotator** | **Pitch** = `180.0` · **Yaw** = `0.0` · **Roll** = `0.0` |
 | 7 | **Add** *(Rotator + Rotator)* | **A** ← `K2_GetComponentRotation(Gun)` · **B** ← step 6 |
@@ -199,19 +199,19 @@ rebuild; do not add a second copy of the fork.
 Wiring notes:
 
 * Wire **Option 0 first** on each `Select`: the node's option pins are
-  wildcards and adopt the type of the first connection (`Vector` / `Rotator`).
-  If your palette offers typed `Select Vector` / `Select Rotator` entries, those
-  are equivalent.
+ wildcards and adopt the type of the first connection (`Vector` / `Rotator`).
+ If your palette offers typed `Select Vector` / `Select Rotator` entries, those
+ are equivalent.
 * The `Index` pin is **int**; that is why the chain uses the same
-  **Bool to Int** converter the kill roll uses (`ProjectileShooting.md` 6.4 /
-  `EffectSwitchOnKill.md` §3). False → option 0 (normal), true → option 1
-  (inverse).
+ **Bool to Int** converter the kill roll uses (`ProjectileShooting.md` 6.4 /
+ `EffectSwitchOnKill.md` §3). False → option 0 (normal), true → option 1
+ (inverse).
 * The spawn actor's `SpawnTransform_Location` / `SpawnTransform_Rotation` pins
-  keep their split shape; only the two source wires move from the `Add` /
-  `Get Rotation` nodes to the two `Select`s.
+ keep their split shape; only the two source wires move from the `Add` /
+ `Get Rotation` nodes to the two `Select`s.
 * Everything else on the spawn actor stays: class `BP_Projectile`, collision
-  handling `AdjustIfPossibleButAlwaysSpawn` (the PIE clearance fix), `Effect
-  Class` ← the variable, `Shooter` ← self.
+ handling `AdjustIfPossibleButAlwaysSpawn` (the PIE clearance fix), `Effect
+ Class` ← the variable, `Shooter` ← self.
 
 > **Typed `Select Vector` / `Select Rotator` variant (the current build).**
 > These nodes take a bool `bPickA`, so `Bool to Int` is unnecessary. In UE4,
@@ -227,50 +227,50 @@ Wiring notes:
 ### Click path (the parts the table does not show)
 
 1. Open `BP_Player` → **EventGraph**. Find the **Fire** input action (roughly
-   x=528, y=800). The node immediately to its right, titled **`Shoot`**, is a
-   collapsed graph. **Double-click `Shoot`** to open it — it is *not* under
-   My Blueprint → Functions, because it is a `K2Node_Composite`, not a function.
-   If you cannot spot it, press **Ctrl+F** (Find in Blueprints), search
-   `Shoot`, and double-click the result; that selects the composite in the
-   EventGraph. Do **not** create a new function called `Shoot` — the Fire event
-   calls this composite, not a function of that name.
+ x=528, y=800). The node immediately to its right, titled **`Shoot`**, is a
+ collapsed graph. **Double-click `Shoot`** to open it - it is *not* under
+ My Blueprint → Functions, because it is a `K2Node_Composite`, not a function.
+ If you cannot spot it, press **Ctrl+F** (Find in Blueprints), search
+ `Shoot`, and double-click the result; that selects the composite in the
+ EventGraph. Do **not** create a new function called `Shoot` - the Fire event
+ calls this composite, not a function of that name.
 2. **Get `Spawn Behind`:** drag the existing **`Gun Effect`** getter's blue
-   output into empty graph space and release. In the context menu type
-   `Spawn Behind`; pick **Get Spawn Behind**. The new node's **Target** is
-   already wired to `Gun Effect`. (A right-click search only lists the current
-   Blueprint's own variables; the drag-from-the-object-pin menu is what lists a
-   *target's* properties.)
+ output into empty graph space and release. In the context menu type
+ `Spawn Behind`; pick **Get Spawn Behind**. The new node's **Target** is
+ already wired to `Gun Effect`. (A right-click search only lists the current
+ Blueprint's own variables; the drag-from-the-object-pin menu is what lists a
+ *target's* properties.)
 3. **`Bool to Int`:** search the palette for `Bool to Int`; wire
-   `Spawn Behind` → **In Bool**.
+ `Spawn Behind` → **In Bool**.
 4. **First `Subtract`:** search `Subtract` and choose the **Vector** variant
-   (gold A/B pins). Put it near `Multiply`. Wire the existing
-   **Get Component Location** output → **A** (fan out; keep the wire to the
-   old `Add`) and the existing **Multiply (Forward × 60)** output → **B**
-   (fan out again).
-4b. **Second `Subtract` — the PIE clearance fix:** add another **Vector
-   `Subtract`**. **A** ← the first `Subtract` output · **B** ← the **same**
-   `Multiply (Forward × 60)` output. This produces `GunLoc − forward × 120`.
-   Wire this second Subtract to the Select, **not** the first one. With the
-   gun at ±50 the rear point moves from 10uu to 70uu from the actor axis on a
-   horizontal shot, outside the 34uu capsule; Fix A (spawn-adjust) covers the
-   steep angles where the rear arc can still cross it (§3.1).
+ (gold A/B pins). Put it near `Multiply`. Wire the existing
+ **Get Component Location** output → **A** (fan out; keep the wire to the
+ old `Add`) and the existing **Multiply (Forward × 60)** output → **B**
+ (fan out again).
+4b. **Second `Subtract` - the PIE clearance fix:** add another **Vector
+ `Subtract`**. **A** ← the first `Subtract` output · **B** ← the **same**
+ `Multiply (Forward × 60)` output. This produces `GunLoc − forward × 120`.
+ Wire this second Subtract to the Select, **not** the first one. With the
+ gun at ±50 the rear point moves from 10uu to 70uu from the actor axis on a
+ horizontal shot, outside the 34uu capsule; Fix A (spawn-adjust) covers the
+ steep angles where the rear arc can still cross it (§3.1).
 5. **`Select` (Vector):** search `Select`. **Connect the existing `Add`
-   output to `Option 0` first** — that types the wildcard. Then connect the
-   **second `Subtract`** (step 4b) → `Option 1`, `Bool to Int` return →
-   `Index`, and the `Select` return → **SpawnTransform_Location**. The spawn
-   pin now has one wire (the Select), not the old `Add` wire.
+ output to `Option 0` first** - that types the wildcard. Then connect the
+ **second `Subtract`** (step 4b) → `Option 1`, `Bool to Int` return →
+ `Index`, and the `Select` return → **SpawnTransform_Location**. The spawn
+ pin now has one wire (the Select), not the old `Add` wire.
 6. **`Make Rotator`:** search `Make Rotator`; set **Pitch = 180**, Yaw = 0,
-   Roll = 0. If the pins read X/Y/Z, X=Roll, Y=Pitch, Z=Yaw — set **Y = 180**.
+ Roll = 0. If the pins read X/Y/Z, X=Roll, Y=Pitch, Z=Yaw - set **Y = 180**.
 7. **`Add` (Rotator):** search `Add` and pick the **Rotator** variant. Wire
-   the existing **Get Component Rotation** output → **A** (fan out; keep the
-   wire to `Get Forward Vector`) and `Make Rotator` → **B**.
+ the existing **Get Component Rotation** output → **A** (fan out; keep the
+ wire to `Get Forward Vector`) and `Make Rotator` → **B**.
 8. **`Select` (Rotator):** search `Select`. Connect the existing
-   **Get Component Rotation** output to `Option 0` first, then
-   `Add (Rotator)` → `Option 1`, the same `Bool to Int` return → `Index`, and
-   the `Select` return → **SpawnTransform_Rotation**. The direct
-   `Get Rotation` → spawn wire is replaced.
+ **Get Component Rotation** output to `Option 0` first, then
+ `Add (Rotator)` → `Option 1`, the same `Bool to Int` return → `Index`, and
+ the `Select` return → **SpawnTransform_Rotation**. The direct
+ `Get Rotation` → spawn wire is replaced.
 9. **Compile + Save.** The two `Select`s must both take their `Index` from the
-   **same** `Bool to Int`; do not add a second converter.
+ **same** `Bool to Int`; do not add a second converter.
 
 ```text
 GunEffect ─Target─► [Get Spawn Behind] ─► [Bool to Int] ─Index─► [Select Vector]
@@ -285,7 +285,7 @@ GunRot ───────────Option 0─► [Select Rotator] ─Retur
 ```
 
 
-### 3.1 Spawn clearance — why only Inverse pushes the player
+### 3.1 Spawn clearance - why only Inverse pushes the player
 
 This is not a `Shoot` movement node and it is not Dash. It is a collision
 depenetration caused by spawning a blocking projectile inside the player.
@@ -349,7 +349,7 @@ forward(P+180, Y) = (−cosP·cosY, −cosP·sinY, −sinP) = −forward(P, Y)
 ```
 
 Adding 180 to **yaw** keeps `sinP` unchanged, so aiming up would still shoot
-up — only mirrored left/right. That is the tempting wrong answer; the sanity
+up - only mirrored left/right. That is the tempting wrong answer; the sanity
 check is "aim straight up → the bullet must go down", which only pitch+180
 satisfies.
 
@@ -357,14 +357,14 @@ The bullet's sprite is rotated with the actor, so the art points along its
 travel. Pitch 180 also turns the sprite 180° in the view plane; for a small
 ammo sprite this reads fine. If a future bullet has readable top/bottom detail,
 set the `Sprite` component's relative rotation by 180° roll when the effect is
-inverse — do not change the velocity math.
+inverse - do not change the velocity math.
 
 ### Why not a `Branch` with two spawn nodes
 
 The fire chain already has one `Spawn Actor` node carrying the class, the
 collision override, `Effect Class` and `Shooter`. A Branch would duplicate all
 four pins and the two copies would drift apart on the next fix. Two pure
-`Select`s keep one spawn path and no new exec wire — nothing in the exec chain
+`Select`s keep one spawn path and no new exec wire - nothing in the exec chain
 (`Tunnel → Branch → Spawn`) changes.
 
 ### Why not a negative `Speed`
@@ -375,7 +375,7 @@ visible in front for a frame and the sprite points the wrong way. The spec is
 "comes from the back", so the spawn point has to move too. The flag covers
 both halves in one place.
 
-### Who owns what — why the fork is in `Shoot`
+### Who owns what - why the fork is in `Shoot`
 
 The five effects are **not** implemented inside `BP_Player.Shoot`:
 
@@ -393,12 +393,12 @@ context, and duplicating the spawn actor into five child graphs would drift.
 If you want *zero* effect-specific branches in `Shoot`, the cleaner data model is:
 
 * add `Spawn Offset` (Vector) and `Spawn Rotation Offset` (Rotator) to
-  `BP_EffectBase`;
+ `BP_EffectBase`;
 * `Shoot` always applies `GunLoc + forward×60 + effect.SpawnOffset` and
-  `ComposeRotators(GunRot, effect.SpawnRotationOffset)`;
+ `ComposeRotators(GunRot, effect.SpawnRotationOffset)`;
 * `BP_Effect_Inverse` sets `SpawnOffset = (−180, 0, 0)` (the base is +60, so the
-  rear point is −120 and clears the capsule) and
-  `SpawnRotationOffset = (Pitch 180)`;
+ rear point is −120 and clears the capsule) and
+ `SpawnRotationOffset = (Pitch 180)`;
 * every other effect leaves both at zero.
 
 That removes both `Select`s and the `SpawnBehind` read from `Shoot`; the
@@ -416,23 +416,23 @@ needs **no** edit.
 
 Either:
 
-* run `py -3 Scripts/_make_shooting.py` — §7b appends the child to the pool if
-  it is missing (it prints `pool: appended BP_Effect_Inverse (4 entries)`), or
+* run `py -3 Scripts/_make_shooting.py` - §7b appends the child to the pool if
+ it is missing (it prints `pool: appended BP_Effect_Inverse (4 entries)`), or
 * `BP_Player` → **Class Defaults** → `Effect Classes` → `+` → pick
-  `BP_Effect_Inverse` → **Compile + Save**.
+ `BP_Effect_Inverse` → **Compile + Save**.
 
 Consequences:
 
-* The pool is `Basic · Ricochet · Heavy · Inverse` (Jammed stays out — a kill
-  must not leave the gun silent).
+* The pool is `Basic · Ricochet · Heavy · Inverse` (Jammed stays out - a kill
+ must not leave the gun silent).
 * The existing "exclude the live class" rule still holds, so each kill is now
-  **1-in-3** for each of the other effects; two kills in a row can never roll
-  the same class.
+ **1-in-3** for each of the other effects; two kills in a row can never roll
+ the same class.
 * Adding a fifth effect later is one more CDO entry, same as this one.
 
 ---
 
-## 5. No debug key — the kill roll is the switch
+## 5. No debug key - the kill roll is the switch
 
 There is no `Effect_Inverse` input mapping and no `Effect_Inverse` event in
 `BP_Player`. `Inverse` is acquired the same way as the other three effects:
@@ -457,7 +457,7 @@ py -3 Scripts/_verify_effect_on_kill.py  # the pool line should list 4 classes
 
 Before §1's variable is on **the base**, `_make_shooting.py` prints
 `PENDING SpawnBehind -> True` for `BP_Effect_Inverse` (the property does not
-exist on the child) — re-run it after moving the knob. If the knob is still on
+exist on the child) - re-run it after moving the knob. If the knob is still on
 `BP_Effect_Basic`, `_verify_shooting.py` prints `PENDING BP_EffectBase.SpawnBehind`
 and names the child that owns the stray copy. The current verifier output is:
 
@@ -543,7 +543,7 @@ nodes or the typed `SelectVector` / `SelectRotator` calls inside `Shoot`.
 | 2 | Aim straight up with Inverse live, LMB | the bullet starts below the player and travels **down** |
 | 3 | Aim down with Inverse live, LMB | the bullet starts above the player and travels **up** |
 | 4 | Face left / right and repeat | the rear point follows the **aim line**, not the body facing; the shot always leaves opposite the crosshair |
-| 5 | Walk backwards until the back touches a wall, then fire | the bullet still spawns (`AdjustIfPossibleButAlwaysSpawn` keeps the Always-Spawn fallback); it may die immediately on the wall — acceptable, not a crash |
+| 5 | Walk backwards until the back touches a wall, then fire | the bullet still spawns (`AdjustIfPossibleButAlwaysSpawn` keeps the Always-Spawn fallback); it may die immediately on the wall - acceptable, not a crash |
 | 6 | Fire normally with a non-Inverse effect | normal muzzle shot still leaves the front; the player does **not** move |
 | 7 | Kill again while Inverse is live | the roll skips Inverse and picks one of the other three |
 | 8 | After shooting, check the World Outliner | no leftover `BP_Effect_*` actors (the 5.6 cleanup still runs) |
@@ -565,7 +565,7 @@ nodes or the typed `SelectVector` / `SelectRotator` calls inside `Shoot`.
 | Normal LMB shot moves the player | `Dash` is still mapped to `LeftMouseButton`. Remove that line from `DefaultInput.ini`, restart the editor, and run `_verify_shooting.py`; it must print `PASS Dash is not on LeftMouseButton (LMB is Fire only)` with no `live Dash mappings: 2` warning. |
 | No dash when Spacebar is pressed | `DefaultInput.ini` is read at editor start. Restart the editor after the `Dash -> SpaceBar` mapping. |
 | Inverse never appears after many kills | Watch `Gun Effect` in the World Outliner after each kill: if its class never changes, `RandomizeEffectClass` is not reaching `SetEffectClass` (stale compiled `BP_Player` is the usual cause). If it does change but never to Inverse, use the deterministic row 0 above or re-check the 4-entry pool. |
-| A kill never rolls Inverse | `BP_Effect_Inverse` is missing from `BP_Player.Effect Classes` (Class Defaults), or the pool read is stale in the running editor — re-run the make script and check the pool line. |
+| A kill never rolls Inverse | `BP_Effect_Inverse` is missing from `BP_Player.Effect Classes` (Class Defaults), or the pool read is stale in the running editor - re-run the make script and check the pool line. |
 | The player dies on its own inverse shot | You removed/modified the hard-coded `Ignore Actor When Moving(Shooter, true)` in `BP_Projectile` BeginPlay (5.3 step 6). That ignore keeps the bullet from hitting its owner; it is separate from the spawn-clearance fix in §3.1. |
 | The bullet is stuck where it spawns | The rear point is inside geometry (back against a wall) and the first sweep hit something. Not a graph bug; add clearance if it becomes common. |
 

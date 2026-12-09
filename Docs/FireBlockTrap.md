@@ -1,6 +1,6 @@
 # BP_Trap_Fire - fire block - build guide
 
-**Status (20 Nov 2026)** — In the local Blueprint, PIE confirmed that player
+**Status (20 Nov 2026)** - In the local Blueprint, PIE confirmed that player
 overlap starts the fire cycle, bullets leave it idle, and the player can trigger
 it again after it switches off. Recheck the 0.5-second timing and Y alignment
 after applying the settings below. This trap inherits `BP_TrapBase` and uses
@@ -15,11 +15,11 @@ The block is idle (off). When the player steps on it:
 1. `FLB_Fire_Hit` plays immediately (the "ignition" telegraph).
 2. After `Delay` seconds (default **0.5**), `FLB_Fire_On` starts and loops.
 3. Fire stays on for `FireDuration` seconds (default **2.0**), then the block
-   returns to the off state.
+ returns to the off state.
 4. If the player steps on the block while the fire is on, the inherited
-   `Trigger` kills them.
+ `Trigger` kills them.
 5. If the player is already standing on the block when the fire turns on, they
-   must also die (see 5.3 - verify this case).
+ must also die (see 5.3 - verify this case).
 
 `Delay` and `FireDuration` are **instance-editable** floats.
 
@@ -42,7 +42,7 @@ The off state is a **PaperSprite**, not a flipbook. The inherited `Sprite` is a
 `PaperFlipbookComponent`, so create a 1-frame flipbook:
 
 - Content Browser -> right-click `SPR_Fire_Off` -> **Create Flipbook** ->
-  `FLB_Fire_Off` (1 frame, 12 fps). Use it as the idle/off animation.
+ `FLB_Fire_Off` (1 frame, 12 fps). Use it as the idle/off animation.
 
 If you do not want to create it, add a second `PaperSpriteComponent`
 (`OffSprite`, `SPR_Fire_Off`) and toggle its visibility; the flipbook is cleaner.
@@ -213,33 +213,33 @@ In `BP_Trap_Fire`, open **Construction Script**. Connect its entry to
 parent, connect the new node after that call.
 
 1. Add **Get Actor Location** with `Target = Self`. Right-click its
-   `Return Value` and choose **Split Struct Pin**.
+ `Return Value` and choose **Split Struct Pin**.
 2. Split **Set Actor Location.New Location**. Connect the actor's current X
-   to X and current Z to Z. Connect **Get GameplayPlaneY** to Y. Leave
-   **Sweep** unchecked.
+ to X and current Z to Z. Connect **Get GameplayPlaneY** to Y. Leave
+ **Sweep** unchecked.
 3. Compile and drag a new Fire Block into the level. In Details, confirm
-   its Y matches `GameplayPlaneY`. X and Z follow the placement.
+ its Y matches `GameplayPlaneY`. X and Z follow the placement.
 4. Set the placed actor's `GameplayPlaneY` in Details if the level's player
-   lane uses a Y other than the class default of `0.0`.
+ lane uses a Y other than the class default of `0.0`.
 
 ### 6.2 Place and tune each fire block
 
 1. Use `Delay = 0.5` and `FireDuration = 2.0` as the class defaults. For
-   a previously placed actor with a timing override, reset its `Delay` in
-   Details or enter `0.5` explicitly.
+ a previously placed actor with a timing override, reset its `Delay` in
+ Details or enter `0.5` explicitly.
 2. Place the actor's origin at the **bottom centre** of the block, on the
-   surface of the level floor. The floor supports the player.
+ surface of the level floor. The floor supports the player.
 3. Size `StepBox` and `Trigger` to the block footprint. For one tile, use
-   location `(0,0,50)` and extent `(50,50,50)`.
+ location `(0,0,50)` and extent `(50,50,50)`.
 4. `Sprite` stays at `(-50,0,200)` and scale `1.0` for a 100x200 flame. For a
-   larger block, scale the actor uniformly so `Trigger` grows with the art.
+ larger block, scale the actor uniformly so `Trigger` grows with the art.
 
 ---
 
 ## 7. PIE checklist
 
 1. Step on the block -> `Fire_Hit` plays, then after `Delay` the `Fire_On`
-   loop starts, then returns to off after `FireDuration`.
+ loop starts, then returns to off after `FireDuration`.
 2. With class defaults, verify ignition after 0.5 seconds and extinguishing after another 2.0 seconds. Then test an instance with `Delay = 0.25` and `FireDuration = 1.0`.
 3. Step on while the fire is on -> player dies once.
 4. Step on during Hit/Delay -> no death from the fire yet; the cycle continues.
@@ -250,8 +250,8 @@ parent, connect the new node after that call.
 9. Die/respawn -> the block returns to off and can trigger again.
 10. Compile -> `Compile of BP_Trap_Fire successful`.
 11. Drag a fresh actor into the level from the Content Browser. Confirm its
-    Y matches `GameplayPlaneY` and the player can trigger it. Check that a
-    placement on another lane follows its instance override.
+ Y matches `GameplayPlaneY` and the player can trigger it. Check that a
+ placement on another lane follows its instance override.
 
 ---
 

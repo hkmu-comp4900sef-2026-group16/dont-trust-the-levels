@@ -121,12 +121,12 @@ ReceiveActorBeginOverlap
 Two separate faults:
 
 1. **The eruption branch has no actor filter.** `bEruptOnTrigger` only says
-   *whether* this trap erupts at all, not *for whom*. Every overlapping actor
-   moves the sprite back to `SpriteStartOffset` - a bullet or enemy included.
+ *whether* this trap erupts at all, not *for whom*. Every overlapping actor
+ moves the sprite back to `SpriteStartOffset` - a bullet or enemy included.
 2. **The kill gate is dead.** `Does Implement Interface` has no `Test Object`
-   wired (the same empty-pin failure as `ProjectileShooting.md` 5.5), so it is
-   false for every actor and `Kill` has **never** fired from this graph. The
-   player has always been killed by `BP_TrapBase`'s own `Trigger` overlap.
+ wired (the same empty-pin failure as `ProjectileShooting.md` 5.5), so it is
+ false for every actor and `Kill` has **never** fired from this graph. The
+ player has always been killed by `BP_TrapBase`'s own `Trigger` overlap.
 
 ---
 
@@ -142,8 +142,8 @@ exception in section 4.5.
 | 0.1 | `BP_TrapBase` Trigger overlap -> `Equal(OtherActor, Get Player Character(0))` -> `Kill` | **PASS** |
 | 0.2 | `BP_Trap_Spikes` eruption behind `AND(bEruptOnTrigger, player equality)`; old duplicate `Kill` removed; `Sprite` = `NoCollision` | **PASS** |
 | 0.3 | `BP_Trap_FakeFloor` TriggerBox gate -> `Set Collision Enabled(FloorBox)` + `bFalling` | **PASS** (gate lives inside the collapsed `Triggerable Actor` graph) |
-| 0.4 | `BP_Trap_FallPlat` — no overlap chain of its own; inherits `BP_TrapBase` | **PASS** |
-| 0.5 | `BP_KillVolume` player `Kill` behind `BPI_Killable`; enemy `Destroy Actor` behind `Actor Has Tag(Enemy)` | **PASS** — player branch gated; enemy `Destroy Actor.Target = OtherActor` |
+| 0.4 | `BP_Trap_FallPlat` - no overlap chain of its own; inherits `BP_TrapBase` | **PASS** |
+| 0.5 | `BP_KillVolume` player `Kill` behind `BPI_Killable`; enemy `Destroy Actor` behind `Actor Has Tag(Enemy)` | **PASS** - player branch gated; enemy `Destroy Actor.Target = OtherActor` |
 | 0.6 | `BP_EnemyBase` implements `BPI_Killable` (pit exception prerequisite) | **PASS** |
 
 The verifier follows collapsed graphs (`K2Node_Composite` -> `K2Node_Tunnel_0`),
@@ -176,14 +176,14 @@ ComponentBoundEvent (Trigger)
 Change only the **Branch condition**:
 
 1. Delete the wire from `Does Implement Interface.Return Value` to the Branch
-   `Condition`.
+ `Condition`.
 2. Add **`Get Player Character`** (Player Index = `0`).
 3. Add **`Equal (Object)`**: **A** = the event's **`OtherActor`**, **B** =
-   `Get Player Character.Return Value`.
+ `Get Player Character.Return Value`.
 4. Wire `Equal.Return Value` -> Branch **Condition**.
 5. Keep the True pin -> `Kill (Message)` with **Target = Other Actor**.
 6. **Compile + Ctrl+S.** Click the component-bound event node -> Details ->
-   Inputs must be empty.
+ Inputs must be empty.
 
 ### 4.2 `BP_Trap_Spikes` - actor overlap
 
@@ -193,20 +193,20 @@ far right. Do not confuse it with the disabled
 `Call to Parent Function Receive Actor Begin Overlap` stub.
 
 1. Before deleting anything, drag **`OtherActor`** from the event into a new
-   **`Equal (Object)`** node's **A** pin.
+ **`Equal (Object)`** node's **A** pin.
 2. Add **`Get Player Character`** (index `0`) -> **B** pin.
 3. Add an **`AND`** (boolean) node: **A** = existing `GET bEruptOnTrigger`,
-   **B** = `Equal.Return Value`.
+ **B** = `Equal.Return Value`.
 4. Wire `AND.Return Value` -> the first Branch's **Condition** (the one whose
-   True goes to `Set Relative Location`).
+ True goes to `Set Relative Location`).
 5. **Delete** the old second Branch and its `Kill` message. `BP_TrapBase`
-   already kills the player through the inherited `Trigger`; keeping this copy
-   would queue a second level reload.
+ already kills the player through the inherited `Trigger`; keeping this copy
+ would queue a second level reload.
 6. **Make the spike sprite non-blocking:** select `Sprite` in Components ->
-   Collision Presets = **NoCollision**. It is currently `BlockAllDynamic`, which
-   would stop an enemy at the spikes even though the gate prevents damage. The
-   inherited `Trigger` remains the only interaction volume. Do **not** do this
-   to `BP_Trap_FallPlat` - its Sprite is the platform the player stands on.
+ Collision Presets = **NoCollision**. It is currently `BlockAllDynamic`, which
+ would stop an enemy at the spikes even though the gate prevents damage. The
+ inherited `Trigger` remains the only interaction volume. Do **not** do this
+ to `BP_Trap_FallPlat` - its Sprite is the platform the player stands on.
 7. **Compile + Ctrl+S.** Click the event node -> Details -> Inputs must be empty.
 
 Result:
@@ -232,12 +232,12 @@ same way as `BP_TrapBase`:
 > composite's `K2Node_Tunnel_0` and checks the inner gate.
 
 1. Select the `TriggerBox` component-bound event -> `OtherActor`.
-   It is the only overlap event in the graph; the old standalone
-   `Event Receive Actor Begin Overlap` has been removed.
+ It is the only overlap event in the graph; the old standalone
+ `Event Receive Actor Begin Overlap` has been removed.
 2. `Equal (Object)`: **A** = the `Triggerable Actor` input **A** (fed by
-   `OtherActor`), **B** = `Get Player Character(0)`.
+ `OtherActor`), **B** = `Get Player Character(0)`.
 3. `Equal.Return Value` -> the existing Branch **Condition** that feeds
-   `Set Collision Enabled (FloorBox)` and `SET bFalling = true`.
+ `Set Collision Enabled (FloorBox)` and `SET bFalling = true`.
 4. Remove the old `Does Implement Interface` wire (or delete the unused node).
 5. **Compile + Ctrl+S.**
 
@@ -264,28 +264,28 @@ Keep the existing `Does Implement Interface(OtherActor, BPI_Killable)` gate,
 then split inside its True branch:
 
 1. Add **`Actor Has Tag`**: Target = `OtherActor`, Tag = `Enemy`.
-   - It lives under **Utilities** (`AActor::ActorHasTag`).
-   - The live graph uses the **pure** form (`bIsPureFunc=True`): `Return Value`
-     feeds the second Branch's **Condition** and there is no exec pin. That is
-     valid - do not convert it just to match a guide.
-   - If your node search gives the **impure** form (it has `exec` / `then`),
-     put it in the exec chain instead: first Branch **True** -> `Actor Has Tag`
-     exec; `Actor Has Tag.then` -> second Branch exec.
-   - Easiest creation: drag from the first Branch's **True** exec pin into
-     empty space and search `Actor Has Tag`. If it is hidden, right-click
-     empty graph space, uncheck **Context Sensitive**, and search
-     `Actor Has Tag` or `Has Tag`.
-   - It only appears in Actor-derived Blueprints (this one is).
+ - It lives under **Utilities** (`AActor::ActorHasTag`).
+ - The live graph uses the **pure** form (`bIsPureFunc=True`): `Return Value`
+ feeds the second Branch's **Condition** and there is no exec pin. That is
+ valid - do not convert it just to match a guide.
+ - If your node search gives the **impure** form (it has `exec` / `then`),
+ put it in the exec chain instead: first Branch **True** -> `Actor Has Tag`
+ exec; `Actor Has Tag.then` -> second Branch exec.
+ - Easiest creation: drag from the first Branch's **True** exec pin into
+ empty space and search `Actor Has Tag`. If it is hidden, right-click
+ empty graph space, uncheck **Context Sensitive**, and search
+ `Actor Has Tag` or `Has Tag`.
+ - It only appears in Actor-derived Blueprints (this one is).
 2. Wire the branch: if your `Actor Has Tag` is pure, first Branch **True** ->
-   second Branch exec directly. If it is impure, use the exec chain in step 1.
+ second Branch exec directly. If it is impure, use the exec chain in step 1.
 3. Add a second **Branch**:
-   - **Condition** = `Actor Has Tag.Return Value`.
-   - **True -> `Destroy Actor`** Target = `OtherActor`.
-     > **The Target pin is easy to miss.** `Destroy Actor`'s target pin is
-     > labelled **Target** internally (`self` in the T3D). Drag `OtherActor`
-     > onto it. An empty Target compiles clean but destroys nothing - this was
-     > the 19 Oct failure; the live wire now targets `OtherActor`.
-   - **False -> existing `Kill (Message)`** Target = `OtherActor` (the player).
+ - **Condition** = `Actor Has Tag.Return Value`.
+ - **True -> `Destroy Actor`** Target = `OtherActor`.
+ > **The Target pin is easy to miss.** `Destroy Actor`'s target pin is
+ > labelled **Target** internally (`self` in the T3D). Drag `OtherActor`
+ > onto it. An empty Target compiles clean but destroys nothing - this was
+ > the 19 Oct failure; the live wire now targets `OtherActor`.
+ - **False -> existing `Kill (Message)`** Target = `OtherActor` (the player).
 4. **Compile + Ctrl+S.**
 
 Why destroy the enemy instead of calling `Kill`? `BP_EnemyBase.Kill` returns
@@ -343,10 +343,10 @@ export itself. Neither script writes to any asset.
 5. Walk onto `BP_Trap_FakeFloor` -> it drops and the player falls.
 6. Ricochet bullet passing a spike trap -> no erupt on either pass.
 7. Place `BP_SpikeTurtle` on a spike trap while it is up -> turtle walks
-   through unharmed; spikes do not re-trigger.
+ through unharmed; spikes do not re-trigger.
 8. Place the turtle on `BP_Trap_FakeFloor` -> floor does **not** drop while only
-   the turtle stands on it. Step on it as the player -> floor drops; if the
-   turtle falls into the pit, `BP_KillVolume` kills it.
+ the turtle stands on it. Step on it as the player -> floor drops; if the
+ turtle falls into the pit, `BP_KillVolume` kills it.
 
 ---
 

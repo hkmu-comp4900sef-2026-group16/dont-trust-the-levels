@@ -1,4 +1,4 @@
-# BP_Trap_FakeFloor — the paintable collapsing floor · build guide
+# BP_Trap_FakeFloor - the paintable collapsing floor · build guide
 
 **Concept (Level Devil's collapsing floor):** a strip of floor tiles that looks
 exactly like the real floor. When the player steps on it, its collision
@@ -7,7 +7,7 @@ the pit.
 
 **Design goal:** ONE blueprint for every level. Each cell can have a different
 texture ("paintable"), the grid can be any width and any number of rows, the
-floor any height. All of that is per-instance data — no per-level copies.
+floor any height. All of that is per-instance data - no per-level copies.
 
 > **Traps rule (all traps):** an overlap may only react to the **player**, never
 > to a bullet or an enemy. Gate with
@@ -33,13 +33,13 @@ CellPaint   = [0, 0, 1, 1]                                     ← the PAINTING 
                  grass grass dirt  dirt
 ```
 
-Palette holds the art (Paper Sprites, NOT Texture2D — sprites carry the
+Palette holds the art (Paper Sprites, NOT Texture2D - sprites carry the
 16px @ 0.16 PPU scaling that makes a tile exactly 100 uu). `CellPaint` holds
 one palette-index per cell, in reading order (left→right, top→bottom).
 
 ---
 
-## THE RULE (read first — this broke earlier attempts)
+## THE RULE (read first - this broke earlier attempts)
 
 **Never drag a wire onto a node's non-exec pin area / a function's start
 node.** Stray parameters get created silently, are fed zeros at runtime, and
@@ -48,20 +48,20 @@ the start node → **Details → Inputs must be empty**.
 
 ---
 
-## Part 1 — Variables (hand work)
+## Part 1 - Variables (hand work)
 
 My Blueprint → **Variables** → `+` for each row. Set the type in Details, tick
 **Instance Editable** where marked. **Compile** after all rows exist.
 
 | # | Name | Variable Type | Container | Default | Instance Editable |
 |---|---|---|---|---|---|
-| 1 | `TileSprites` | **Paper Sprite** | **Array** | len 1, `[0]` = `SPR_GrassFloor_Mid` | ✓ |
-| 2 | `CellPaint` | **Integer** | **Array** | len 1, `[0]` = `0` | ✓ |
-| 3 | `ColumnsAcross` | Integer | single | `1` | ✓ |
-| 4 | `FloorThickness` | Float | single | `100.0` | ✓ |
-| 5 | `FallSpeed` | Float | single | `900.0` | ✓ |
-| 6 | `FallDistance` | Float | single | `2000.0` | ✓ (0 = fall forever) |
-| 7 | `DropDelay` | Float | single | `0.0` | ✓ |
+| 1 | `TileSprites` | **Paper Sprite** | **Array** | len 1, `[0]` = `SPR_GrassFloor_Mid` | |
+| 2 | `CellPaint` | **Integer** | **Array** | len 1, `[0]` = `0` | |
+| 3 | `ColumnsAcross` | Integer | single | `1` | |
+| 4 | `FloorThickness` | Float | single | `100.0` | |
+| 5 | `FallSpeed` | Float | single | `900.0` | |
+| 6 | `FallDistance` | Float | single | `2000.0` | (0 = fall forever) |
+| 7 | `DropDelay` | Float | single | `0.0` | |
 | 8 | `bFalling` | Boolean | single | `false` | internal |
 | 9 | `FallenZ` | Float | single | `0.0` | internal |
 
@@ -73,21 +73,21 @@ class. NOT `Texture2D` (no slice/scale), NOT `Paper Sprite Component`.
 
 ---
 
-## Part 2 — Components (hand work)
+## Part 2 - Components (hand work)
 
-Components panel → **+ Add** for each. (No hand Sprite — the Construction
+Components panel → **+ Add** for each. (No hand Sprite - the Construction
 Script spawns one PaperSpriteComponent per cell.)
 
 | Component | Class | Settings |
 |---|---|---|
 | `FloorBox` | **Box Collision** | Collision Presets = **BlockAll** (size/position set by the CS) |
-| `TriggerBox` | **Box Collision** | **OverlapAllDynamic** · Collision Enabled = **Query Only** · Generate Overlap Events ✓ |
+| `TriggerBox` | **Box Collision** | **OverlapAllDynamic** · Collision Enabled = **Query Only** · Generate Overlap Events |
 
 **Compile + Save.**
 
 ---
 
-## Part 3 — Construction Script (the builder)
+## Part 3 - Construction Script (the builder)
 
 The CS **runs in the editor too**: set `ColumnsAcross = 2` on a placed instance
 and the grid appears instantly; change `TileSprites` and the art swaps live.
@@ -95,7 +95,7 @@ and the grid appears instantly; change `TileSprites` and the art swaps live.
 Two lanes. **Lane A (paint)** hangs off the ForLoop's **Loop Body** pin.
 **Lane B (boxes)** hangs off the ForLoop's **Completed** pin.
 
-### 3.1 Lane A — paint (ForLoop Loop Body)
+### 3.1 Lane A - paint (ForLoop Loop Body)
 
 ```
 ForLoop (First = 0, Last = Length(CellPaint) − 1)
@@ -127,7 +127,7 @@ Z   = −(row × 100)                   (rows go DOWN)
 `(col×100, 0, −row×100)` relative to the actor origin (which is the grid's
 TOP surface).
 
-### 3.3 Lane B — boxes (ForLoop Completed)
+### 3.3 Lane B - boxes (ForLoop Completed)
 
 ```
 Rows = Length(CellPaint) / ColumnsAcross        (integer Divide)
@@ -140,18 +140,18 @@ rowsZ = Rows × 50
 #4 MakeVector → Set Relative Location (TriggerBox) (CX, 0, 10)
 ```
 
-All four Make Vector nodes are titled "Make Vector" in UE — tell them apart by
+All four Make Vector nodes are titled "Make Vector" in UE - tell them apart by
 where their Return Value goes. Right-click each → **Add Comment** to label them.
 
 **Compile.** Click the Construction Script start node → **Inputs must be empty**.
 
 ---
 
-## Part 4 — Event Graph (the behaviour)
+## Part 4 - Event Graph (the behaviour)
 
 Two chains, both required. See diagram §9.
 
-### 4.1 Chain A — overlap (fires once, when the player lands)
+### 4.1 Chain A - overlap (fires once, when the player lands)
 
 ```
 OnComponentBeginOverlap (Target = TriggerBox)
@@ -164,7 +164,7 @@ OnComponentBeginOverlap (Target = TriggerBox)
 Place the event by clicking **TriggerBox** in the Components panel → Details →
 **+ On Component Begin Overlap**.
 
-### 4.2 Chain B — tick (fires every frame while falling)
+### 4.2 Chain B - tick (fires every frame while falling)
 
 ```
 Event Tick
@@ -176,7 +176,7 @@ Event Tick
                     True → Destroy Actor
 ```
 
-**Data wiring — the pins that matter:**
+**Data wiring - the pins that matter:**
 
 | Node | Pin | From |
 |---|---|---|
@@ -192,33 +192,33 @@ Event Tick
 | `AND` | A | `Greater` Return Value |
 | | B | `Greater Equal` Return Value |
 
-### ⚠️ Two failure modes, and their symptoms
+### Note: Two failure modes, and their symptoms
 
 | Symptom | Cause |
 |---|---|
 | **Floor never falls** | `stepZ` is 0 → `Delta Seconds` is NOT reaching `Multiply.A` |
 | **Floor vanishes instantly** | the destroy branch fired on frame 1 → `FallDistance = 0` with no `AND` guard |
 
-**`FallDistance = 0` means "fall forever"** — but only with the `AND` guard in
+**`FallDistance = 0` means "fall forever"** - but only with the `AND` guard in
 place. Without it, `FallenZ(0) ≥ 0` is true and the actor destroys itself on
 the first frame.
 
-### ⚠️ The key node
+### Note: The key node
 
 `Add Actor World Offset` with **Target = SELF** moves the **actor**. Every
 CS-spawned sprite is attached to the actor, so **the whole grid moves with it**.
-Target the actor (Self), NOT a component — otherwise only one piece moves.
+Target the actor (Self), NOT a component - otherwise only one piece moves.
 
 ---
 
-## Part 5 — Place and use
+## Part 5 - Place and use
 
 1. Drag `BP_Trap_FakeFloor` into the level
 2. **Position:** actor origin = **top-left of cell 0**, at the floor's TOP
-   surface Z. Leave those cells **unpainted** in the tilemap (the actor fills
-   the gap until stepped on).
+ surface Z. Leave those cells **unpainted** in the tilemap (the actor fills
+ the gap until stepped on).
 3. Set `ColumnsAcross` → the grid rebuilds live
-4. "Paint": edit `CellPaint` — one palette index per cell, reading order
+4. "Paint": edit `CellPaint` - one palette index per cell, reading order
 5. Per-level look → re-point `TileSprites`; per-level height → move the actor
 
 **Pit death:** the player falls into the pit. Use a reusable `BP_KillVolume`
@@ -229,7 +229,7 @@ Spikes are player-only and must not hurt or be triggered by an enemy.
 
 ---
 
-## Part 6 — Verify (Python)
+## Part 6 - Verify (Python)
 
 With the editor open and PIE stopped:
 
@@ -252,18 +252,18 @@ spawned actor's Z decreasing ~900 uu/s once `bFalling` is set.
 | Tiles misaligned vertically | `Z = −row × 100`, no `−50` |
 | Wrong texture per cell | palette index off by one; palette must be unique entries |
 | Player falls through before stepping | `FloorBox` must be BlockAll + CS must size it |
-| Nothing happens on step | `TriggerBox` OverlapAllDynamic + Query Only + events ✓ + chain wired |
+| Nothing happens on step | `TriggerBox` OverlapAllDynamic + Query Only + events + chain wired |
 | Floor drops but player doesn't fall | `Set Collision Enabled` target must be **FloorBox** |
 | Floor never falls | `Delta Seconds` not reaching `Multiply.A` |
 | Floor vanishes instantly | missing `AND` guard with `FallDistance = 0` |
-| Placed instance shows stale tiles | instances pin their own array copies — edit the arrays on the placed actor |
+| Placed instance shows stale tiles | instances pin their own array copies - edit the arrays on the placed actor |
 
 ---
 
 ## Why Paper Sprite (not Texture2D)
 
 The floor art lives as sliced sprites (`SPR_*`), each carrying texture + UV +
-**Pixels Per Unreal Unit = 0.16** — which is what makes 16px art render at
+**Pixels Per Unreal Unit = 0.16** - which is what makes 16px art render at
 exactly 100 uu per tile. A `Texture2D` is raw pixels: no slice, no scale.
 With Paper Sprites the CS is one node per cell (`Set Sprite`). The sprite IS
 the paintable unit.

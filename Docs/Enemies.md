@@ -1,4 +1,4 @@
-# Enemies — base class, nine mechanics, and build sheets
+# Enemies - base class, nine mechanics, and build sheets
 
 **Status (24 Oct 2026):** the Enemy pillar has **20 Blueprint shells** under
 `Content/DontTrustTheLevels/Enemies/Blueprints/`, created by
@@ -25,7 +25,7 @@ static map placement, while stationary/flyers and the projectile/puddle/shooter
 support run in parallel. The work plan does not override the technical rules
 below.
 
-> **⚠ 21 Oct 2026 AI revision.** Movement, patrol, detection, platform
+> **Note: 21 Oct 2026 AI revision.** Movement, patrol, detection, platform
 > ownership, stairs and contact-damage collision are redefined in
 > **`Docs/EnemyAI.md`**. Where the two files disagree, `EnemyAI.md` wins.
 > Key changes: Spike Turtle is stationary/invulnerable; walkers use
@@ -41,12 +41,12 @@ below.
 
 | Asset | Parent | Role | Default art |
 |---|---|---|---|
-| `BP_EnemyBase` | `PaperCharacter` | shared health / damage / death / contact / facing | — |
-| `BP_ShooterEnemyBase` | `BP_EnemyBase` | shared ranged logic (fire interval, muzzle, projectile) | — |
-| `BP_RockBase` | `BP_EnemyBase` | shared split logic / piece cap | — |
-| `BP_EnemyPlatform` | `Actor` | hidden walkable-platform marker for patrol/home zones | — |
+| `BP_EnemyBase` | `PaperCharacter` | shared health / damage / death / contact / facing | - |
+| `BP_ShooterEnemyBase` | `BP_EnemyBase` | shared ranged logic (fire interval, muzzle, projectile) | - |
+| `BP_RockBase` | `BP_EnemyBase` | shared split logic / piece cap | - |
+| `BP_EnemyPlatform` | `Actor` | hidden walkable-platform marker for patrol/home zones | - |
 | `BP_SpikeTurtle` | `BP_EnemyBase` | spikes-out invulnerability | `FLB_Turtle_Idle01` |
-| `BP_PeaPlant` | `BP_ShooterEnemyBase` | **unused** — Wood Log is the only shooter | `FLB_Plant_Idle` |
+| `BP_PeaPlant` | `BP_ShooterEnemyBase` | **unused** - Wood Log is the only shooter | `FLB_Plant_Idle` |
 | `BP_WoodLog` | `BP_ShooterEnemyBase` | moving wood shooter | `FLB_Trunk_Idle` |
 | `BP_Snail` | `BP_EnemyBase` | shell sweep after death | `FLB_Snail_Idle` |
 | `BP_Ghost` | `BP_EnemyBase` | visible/invisible cycle | `FLB_Ghost_Idle` |
@@ -57,7 +57,7 @@ below.
 | `BP_Rhino` | `BP_EnemyBase` | wall-only death | `FLB_Rino_Idle` |
 | `BP_FloatingSkull` | `BP_EnemyBase` | ON/OFF wall toggle | `FLB_Skull_Idle01` |
 | `BP_Bat` | `BP_EnemyBase` | ceiling trigger → chase | `FLB_Bat_CeilingIn` |
-| `BP_EnemyProjectile` | `PaperSpriteActor` | enemy bullet base | — (5 s lifespan) |
+| `BP_EnemyProjectile` | `PaperSpriteActor` | enemy bullet base | - (5 s lifespan) |
 | `BP_EnemyProjectile_Pea` | `BP_EnemyProjectile` | pea bullet | `SPR_Plant_Bullet` |
 | `BP_EnemyProjectile_Wood` | `BP_EnemyProjectile` | wood bullet | `SPR_Trunk_Bullet` |
 | `BP_ToxicPuddle` | `PaperSpriteActor` | slime trail hazard | `SPR_ToxicPuddleArt` (8 s lifespan) |
@@ -67,7 +67,7 @@ below.
 - every enemy: `Enemy` + `Enemy.<Type>` (e.g. `Enemy.Turtle`)
 - bases: `Enemy.Base`, `Enemy.Shooter`, `Enemy.Rock`
 - flying: `Enemy.Flying`; special: `Enemy.Invulnerable`, `Enemy.Charger`,
-  `Enemy.Phase`, `Enemy.Toggle`, `Enemy.Toxic`, `Enemy.Shell`
+ `Enemy.Phase`, `Enemy.Toggle`, `Enemy.Toxic`, `Enemy.Shell`
 - projectiles: `EnemyProjectile` + `EnemyProjectile.Pea` / `.Wood`
 - puddle: `Enemy.Hazard`, `ToxicPuddle`
 
@@ -122,11 +122,11 @@ Consequences:
 - A second bullet in the same 0.05 s window also just damages (its Kill is ignored).
 - `BP_KillVolume` destroys `Enemy`-tagged actors at the pit bottom; it does not rely on `Kill`, which would be ignored while `bInvulnerable`. Ordinary traps never call `Kill` or `Destroy Actor` on an enemy (see 2.3).
 - Rhino now has 4 wall health (`MaxHealth=4`, `bInvulnerable=true` so bullets
-  are no-ops). Each wall `Event Hit` subtracts 1 and turns it; the 4th calls
-  `Die`. See `EnemyAI.md` §8.6.
+ are no-ops). Each wall `Event Hit` subtracts 1 and turns it; the 4th calls
+ `Die`. See `EnemyAI.md` §8.6.
 - If you would rather make this explicit, add one `Actor Has Tag(OtherActor,
-  "Enemy")` gate before `Kill` in `BP_Projectile` (Weapons pillar) and remove
-  the time guard. That is a one-node change; it is **not** applied here.
+ "Enemy")` gate before `Kill` in `BP_Projectile` (Weapons pillar) and remove
+ the time guard. That is a one-node change; it is **not** applied here.
 
 ### 2.2 Player damage
 
@@ -178,7 +178,7 @@ an active spike can be walked through without a special enemy state.
 > `EnemyAI.md` §9.
 
 ---
-## 3. `BP_EnemyBase` — variables, functions, components
+## 3. `BP_EnemyBase` - variables, functions, components
 
 ### 3.1 Components (inherited; do not add duplicates)
 
@@ -233,14 +233,14 @@ sets capsule/movement per child; these variables are **not** set by Python.
 
 | Function | Inputs | Outputs | Job |
 |---|---|---|---|
-| `InitEnemy` | — | — | set health/flags/facing, play idle |
-| `PlayStateFlipbook` | `NewFlipbook` (Paper Flipbook), `bLoop` (Boolean) | — | set + loop + play only when changed |
-| `SetFacing` | `Direction` (Float) | — | `Facing = sign(Direction)`; yaw 180 for +1 (right), yaw 0 for -1 (left) on `Sprite0` |
-| `RefreshStateFlipbook` | — | — | base plays `IdleFlipbook`; children override |
-| `ClearIFrames` | — | — | `bIFrameActive = false` |
-| `RecoverFromHit` | — | — | white sprite color + `RefreshStateFlipbook` |
-| `Die` | — | — | shared death; children override for shell/split |
-| `Kill` | interface event | — | forced death, with damage-frame guard |
+| `InitEnemy` | - | - | set health/flags/facing, play idle |
+| `PlayStateFlipbook` | `NewFlipbook` (Paper Flipbook), `bLoop` (Boolean) | - | set + loop + play only when changed |
+| `SetFacing` | `Direction` (Float) | - | `Facing = sign(Direction)`; yaw 180 for +1 (right), yaw 0 for -1 (left) on `Sprite0` |
+| `RefreshStateFlipbook` | - | - | base plays `IdleFlipbook`; children override |
+| `ClearIFrames` | - | - | `bIFrameActive = false` |
+| `RecoverFromHit` | - | - | white sprite color + `RefreshStateFlipbook` |
+| `Die` | - | - | shared death; children override for shell/split |
+| `Kill` | interface event | - | forced death, with damage-frame guard |
 
 `Die` and `RefreshStateFlipbook` must be **functions**, not custom events, so a
 child can right-click → **Override**. Do not implement `Kill` as a function; it
@@ -252,11 +252,11 @@ is the `BPI_Killable` **event** (the interface function has no outputs, and
 1. **Class Settings → Interfaces → Add → `BPI_Killable`.**
 2. Compile. The **Event Kill** node should now appear under *Interfaces*.
 3. If it does not: remove and re-add `BPI_Killable` (the interface existed
-   before the class picked it up; documented in `Structure.md` §9).
+ before the class picked it up; documented in `Structure.md` §9).
 
 ---
 
-## 4. `BP_EnemyBase` — event graph (build order)
+## 4. `BP_EnemyBase` - event graph (build order)
 
 ### 4.1 `Event BeginPlay` → `InitEnemy`
 
@@ -332,9 +332,9 @@ If `DamageCauser` is not valid, use `-Facing * KnockbackForce`.
 >
 > ```text
 > DamageType -> Get Class -> Class Is Child Of (Parent Class = BP_DamageType_Dash)
->                          -> Branch
-> True  (dash)            -> end; no bWasKnockedBack, no LaunchCharacter
-> False (bullet / other)  -> SET bWasKnockedBack -> ... -> LaunchCharacter
+> -> Branch
+> True (dash) -> end; no bWasKnockedBack, no LaunchCharacter
+> False (bullet / other) -> SET bWasKnockedBack -> ... -> LaunchCharacter
 > ```
 >
 > **True must stay unconnected; False goes to `SET bWasKnockedBack`.** If
@@ -350,20 +350,20 @@ If `DamageCauser` is not valid, use `-Facing * KnockbackForce`.
 > `(F, 0, 0)` vector moves a grounded walker about **15 uu**, however large `F`
 > is: `Launch()` stores the vector, `bForceNextFloorCheck` re-grounds the victim
 > on the next move (`Vz = 0`), and `ApplyVelocityBraking` strips everything above
-> `GetMaxSpeed()` = `MaxWalkSpeed` — written as `MoveSpeed` a few nodes earlier —
+> `GetMaxSpeed()` = `MaxWalkSpeed` - written as `MoveSpeed` a few nodes earlier - 
 > at `GroundFriction^2 * BrakingDecelerationWalking` = `8^2 * 2048` =
 > 131072 uu/s². Only the `GroundFriction` (8) decay is left, `~v/8` uu. The
 > vertical component keeps the victim in `MOVE_Falling`, where ground friction
 > does not apply and `bWasKnockedBack` skips the AI Tick, for
 >
 > ```text
-> t_air = 2 * Lift / (980 * GravityScale)       enemies run GravityScale = 3
-> shove = KnockbackForce * t_air = F^2 / 3675    when Lift = 0.4 * F
+> t_air = 2 * Lift / (980 * GravityScale) enemies run GravityScale = 3
+> shove = KnockbackForce * t_air = F^2 / 3675 when Lift = 0.4 * F
 > ```
 >
 > `F = 200` (the old default) gave `Lift 80`, `t_air 0.054 s`, `~11 uu`.
 > `F = 1200` (live since 7 Nov 2026) gives `Lift 480`, `t_air 0.327 s`,
-> **`~392 uu`** plus the ~15 uu ground slide — roughly half of a `600`-wide
+> **`~392 uu`** plus the ~15 uu ground slide - roughly half of a `600`-wide
 > platform, with a `39 uu` hop. Tune `KnockbackForce` per enemy weight; keep the
 > `0.4` factor. The lift is a **multiple of** `KnockbackForce`, so `BP_Bat`
 > (`KnockbackForce = 0`) still sends a zero vector and keeps
@@ -379,7 +379,7 @@ If `DamageCauser` is not valid, use `-Facing * KnockbackForce`.
 >
 > **Every walker now shares one number (7 Nov 2026, later).** `BP_Snail` still
 > carried the pre-retune `KnockbackForce = 200` override while the base and all
-> other walkers were `1200`, so it moved 11 uu where a rock moved 392 uu — the
+> other walkers were `1200`, so it moved 11 uu where a rock moved 392 uu - the
 > "rock flies, snail twitches" report. Because the reach is `F² / 3675`, a child
 > that keeps an old force is 35x weaker at the same lift factor. The override is
 > removed: `py -3 Scripts/_run_set_knockback_uniform.py` copies the base value
@@ -396,7 +396,7 @@ If `DamageCauser` is not valid, use `-Facing * KnockbackForce`.
 > `PerformMovement` calls `HandlePendingLaunch()`, which runs
 > `SetMovementMode(MOVE_Falling)`. Grounded walkers have `Vz ≈ 0`, so their
 > knockback is unchanged; a flyer loses `MOVE_Flying`. `GetMaxSpeed()` then
-> returns `MaxWalkSpeed` — which this same handler writes as `MoveSpeed` — and
+> returns `MaxWalkSpeed` - which this same handler writes as `MoveSpeed` - and
 > `GetFallingLateralAcceleration()` keeps only X/Y and scales by `AirControl`
 > (0.05). That is the "Bat crawls after a hit" bug. With `bZOverride = true` a
 > zero force produces a zero vector, `HandlePendingLaunch()` returns early and
@@ -486,7 +486,7 @@ Overrides:
 - **Rocks**: spawn children, then call `Parent: Die` (see §6.2).
 - **Rhino**: call `Die` only from the wall-hit event (see §7.1).
 
-### 4.6 Helper functions — exact pins
+### 4.6 Helper functions - exact pins
 
 ```text
 PlayStateFlipbook(NewFlipbook, bLoop)
@@ -515,7 +515,7 @@ its default yaw 0 (left) until the first patrol turn.
 The flip goes in the **Yaw** box. The saved `NewRotation` is ordered Pitch,
 Yaw, Roll, so a correct true branch serialises as `0, 180, 0`; the false
 branch is `0, 0, 0`. Typing `0, 0, 180` puts the 180 on Roll instead. Drag the
-`Sprite` component into the graph and pick **Set Relative Rotation** — plain
+`Sprite` component into the graph and pick **Set Relative Rotation** - plain
 "Set Actor Relative Rotation" targets the actor, not the flipbook.
 
 Ghost's art is also left-facing. Its chase previously multiplied
@@ -664,7 +664,7 @@ Add a `BoxCollision` named `ToxicBox`:
 
 - Box Extent `(30, 15, 20)` (matches the 0.3-scaled puddle sprite)
 - Collision Preset **OverlapAllDynamic**
-- Generate Overlap Events ✓
+- Generate Overlap Events 
 
 `InitialLifeSpan` is **8.0** on the shell, so it self-destroys after eight
 seconds.
@@ -715,7 +715,7 @@ no-op there (`EnemyAI.md` §8.8). `BP_Rhino` (bullets no-op), `BP_Ghost`
 The tables list only **new** names; a child value for an inherited variable
 belongs in **Class Defaults**.
 
-### 6.1 Spike Turtle — `BP_SpikeTurtle`
+### 6.1 Spike Turtle - `BP_SpikeTurtle`
 
 **Goal:** cannot be damaged while thorns are out.
 
@@ -774,7 +774,7 @@ component broadcasting a finish delegate.
 
 ---
 
-### 6.2 Rocks — `BP_Rock1` → `BP_Rock2` → `BP_Rock3`
+### 6.2 Rocks - `BP_Rock1` → `BP_Rock2` → `BP_Rock3`
 
 **Goal:** each rock splits into two; total live pieces capped at **8**.
 
@@ -805,7 +805,7 @@ component broadcasting a finish delegate.
 | `DeathFlipbook` | `FLB_Rock1_Hit` | `FLB_Rock2_Hit` | `FLB_Rock3_Hit` |
 
 **Movement (21 Oct 2026 revision, keep-term 7 Nov):** patrol with the
-platform/ledge guard (`EnemyAI.md` §5); do **not** copy the turtle — it is now
+platform/ledge guard (`EnemyAI.md` §5); do **not** copy the turtle - it is now
 stationary. Rocks have **detection**: a horizontal rectangle
 (`AggroHalfWidth=700`, `AggroHalfHeight=500`), a same-platform gate, and
 `DeAggroTime=2.0`. The rectangle is **acquire-only**: once a rock is chasing,
@@ -820,13 +820,13 @@ patrol when the player leaves or becomes unreachable. Each tier keeps its own
 `bAggroOnHit=true` on all three tiers (A2 flips the CDOs): a rock that is shot
 chases for `DeAggroTime` even when the player is outside the rectangle, so a
 tier-1 hit does not immediately lose the player. It costs one checkbox per
-asset and adds no nodes — the base graph reads the flag.
+asset and adds no nodes - the base graph reads the flag.
 **Status (5 Nov 2026):** live on all three CDOs and verified by readback from the
 saved class default objects.
 
 **Status (7 Nov 2026):** the acquire/keep split that keeps a rock chasing past
 its own rectangle ships as a whole-graph paste,
-`Scripts/_bp_enemy_base_updateaggro_full_paste.txt` (`EnemyAI.md` §6.2) — the
+`Scripts/_bp_enemy_base_updateaggro_full_paste.txt` (`EnemyAI.md` §6.2) - the
 seven nodes are already in the asset, but UE's paste cannot link them to the
 nodes that were there before it, so six wires are still empty. Until it is
 applied, a rock that chases a player who runs further than `700` uu along the
@@ -864,7 +864,7 @@ from those frame sizes.
 
 ---
 
-### 6.3 Snail — `BP_Snail` → unkillable shell
+### 6.3 Snail - `BP_Snail` → unkillable shell
 
 **Goal:** after death the body becomes a shell that sweeps the platform and
 cannot be killed.
@@ -895,7 +895,7 @@ detects on its own, and `bAggroOnHit` gives it the `DeAggroTime` hit window
 `80` until the 7 Nov retune: the chase branch of `UpdateAggro` writes
 `MaxWalkSpeed = ChaseSpeed`, and `80` uu/s against the player's `1000` uu/s read
 as standing still, so a woken snail never reached the player. `250` is still
-escapable and is faster than the base walker `150` — exactly one knob to revisit
+escapable and is faster than the base walker `150` - exactly one knob to revisit
 if it feels too quick. **No proximity aggro was added on purpose:** the zero
 box means the snail ignores a player standing in front of it until it is shot.
 The remaining defaults above (`MaxHealth=2`, `MoveSpeed=50`, the snail
@@ -959,7 +959,7 @@ Event Hit  → Break Hit Result
 
 ---
 
-### 6.4 Ghost — `BP_Ghost` (rewritten 21 Oct 2026)
+### 6.4 Ghost - `BP_Ghost` (rewritten 21 Oct 2026)
 
 **Goal:** starts **invisible and harmless**, becomes visible and starts chasing
 only when the player enters its sphere, then loops visible/hidden forever. It
@@ -1048,7 +1048,7 @@ visible phase. Visible = vulnerable, contact `1`. There is no
 `bInvulnerableWhileInvisible` toggle any more; hidden is always untouchable.
 
 `RefreshStateFlipbook` override: `Function Entry` → `PlayStateFlipbook
-(FLB_Ghost_Idle, loop)` **unconditionally** — no Branch, and it does *not* call
+(FLB_Ghost_Idle, loop)` **unconditionally** - no Branch, and it does *not* call
 the parent `Refresh State Flipbook`. `bInvisible` needs no gate: while hidden
 the sprite is not drawn, and `SetFlipbook` only resets `AccumulatedTime` when
 the sheet changes, so a refresh while hidden costs nothing. Optional VFX:
@@ -1057,7 +1057,7 @@ state.
 
 ---
 
-### 6.5 Toxic Slime — `BP_ToxicSlime`
+### 6.5 Toxic Slime - `BP_ToxicSlime`
 
 **Goal:** leaves toxic tracks that exist for 8 seconds.
 
@@ -1081,7 +1081,7 @@ state.
 guard (`EnemyAI.md` §5). No detection and no chase. `RefreshStateFlipbook`
 plays `FLB_Slime_IdleRun` (the only locomotion art) while alive.
 
-**`Event Tick` — drop a track**
+**`Event Tick` - drop a track**
 
 ```text
 Branch: bIsDead OR NOT bLeaveTracks → return
@@ -1112,7 +1112,7 @@ overlap (not the blocking capsule; see `EnemyAI.md` §9).
 
 ---
 
-### 6.6 Rhino — `BP_Rhino` (rewritten 21 Oct 2026)
+### 6.6 Rhino - `BP_Rhino` (rewritten 21 Oct 2026)
 
 **Goal:** a heavy charger with **4 wall health**. Player bullets do nothing;
 each wall impact removes 1 health and turns it around. It dies on the 4th wall
@@ -1157,7 +1157,7 @@ seconds before the parent handles de-aggro. Both paths retain ledge
 protection. Wall impact still reverses Rhino immediately. See
 [EnemyAI §8.6](EnemyAI.md#86-rhino) for the Blueprint flow.
 
-**Capsule `On Component Hit` — wall damage**
+**Capsule `On Component Hit` - wall damage**
 
 ```text
 Branch: bIsDead -> return
@@ -1193,7 +1193,7 @@ still destroys it by `Enemy` tag.
 
 ---
 
-### 6.7 Floating Skull — `BP_FloatingSkull`
+### 6.7 Floating Skull - `BP_FloatingSkull`
 
 **Goal (21 Oct 2026 revision):** bounces like a slow bullet. It toggles ON/OFF
 when it hits a wall or floor; ON = cannot take damage, OFF = cannot deal damage.
@@ -1220,11 +1220,11 @@ a `BP_KillVolume`.
 `Set bInvulnerable=true`; `Set bDealContactDamage=true`;
 `PlayStateFlipbook(OnIdleFlipbook,true)`;
 `LaunchCharacter((Facing * BounceSpeed, 0, 1.0 * BounceSpeed), true, false)`
-— XY override on, Z override **off**, which is what the asset actually does; this
+ - XY override on, Z override **off**, which is what the asset actually does; this
 sheet's earlier `BounceSpeed * 0.5` / `Z override true` was never built.
 The shell is already `MOVE_Flying`, gravity 0, `MaxFlySpeed=350`.
 
-> **9 Nov 2026 — the mode does not survive the launch.** `LaunchCharacter` calls
+> **9 Nov 2026 - the mode does not survive the launch.** `LaunchCharacter` calls
 > `UCharacterMovementComponent::Launch`, which does
 > `SetMovementMode(MOVE_Falling)` for any character that is not already falling.
 > From the first frame of `BeginPlay` the skull is therefore `MOVE_Falling`
@@ -1232,12 +1232,12 @@ The shell is already `MOVE_Flying`, gravity 0, `MaxFlySpeed=350`.
 > re-enters `Falling` the same way. Only `gravity 0` and `MaxFlySpeed` survive as
 > tuning; the movement *mode* does not. Consequence: `BP_EnemyBase`'s flyer
 > guards (`TryRescue`, `FindHomePlatform`) do not apply to it, so it must carry
-> `bIsFlyer = true` once that flag exists — see `EnemyWorkPlan.md` A2e, 9 Nov
+> `bIsFlyer = true` once that flag exists - see `EnemyWorkPlan.md` A2e, 9 Nov
 > 2026. Do not "fix" this by switching back to `MOVE_Flying` on every bounce:
 > `PhysFlying` applies `BrakingDecelerationFlying` (default `2048`), which stops
 > a 300 uu/s skull in about 0.15 s and kills the bounce.
 
-**`Event Hit` — toggle + reflect**
+**`Event Hit` - toggle + reflect**
 
 ```text
 Break Hit Result
@@ -1279,18 +1279,18 @@ Optional particles: `SPR_Skull_OrangeParticle` / `SPR_Skull_RedParticle`
 (16×16) can be a second `PaperSpriteComponent` toggled with the state. That
 component is hand-added; Python cannot add SCS components.
 
-**Stuck-bounce fallback — `UnstuckBounce` (9 Nov 2026, hand work)**
+**Stuck-bounce fallback - `UnstuckBounce` (9 Nov 2026, hand work)**
 
 A bounced skull has no movement intent, so nothing notices when it is wedged: a
 corner, the seam of two platforms, a V-shaped crevice between terrain pieces, or
 any contact whose normal is oblique enough for the `|Nx|, |Nz| >= 0.5` gate to
 reject. The hit event re-fires, `LaunchCharacter` rewrites the velocity from the
 contact normal, the capsule never leaves the contact point, and the `bLoop=false`
-wall book restarts every frame — the `0.35 s` `BackToSkullIdle` timer never gets to
+wall book restarts every frame - the `0.35 s` `BackToSkullIdle` timer never gets to
 run, which is the "frozen on `FLB_Skull_HitWall02`" look. No rescue is involved:
 Simulate on 9 Nov 2026 reads the level-placed skull at `(-1758.8, 13.0, 610.0)` as
 `vel=(0,0,-0)`, `mode=MOVE_Falling`, power ON, sprite
-`FLB_Skull_HitWall01 pos=0.583 playing=False` — parked on its own spawn point and
+`FLB_Skull_HitWall01 pos=0.583 playing=False` - parked on its own spawn point and
 never moving again.
 
 **Do not test the velocity.** A pinned skull still reports `±300` uu/s, because
@@ -1298,25 +1298,25 @@ the hit event recomputes it from `Normal * BounceSpeed` every frame. Test the
 **displacement**, in 2D: `VSize2D`, so a floor/ceiling wedge that only moves in
 `Z` still counts as stuck.
 
-**9 Nov 2026 — the level-placed skull was not wedged, it was *inside* the
+**9 Nov 2026 - the level-placed skull was not wedged, it was *inside* the
 level.** Simulate reads it frozen at its spawn `(-1758.8, 13, 610)` with
 `mode=MOVE_Flying`, `vel=(0,0,0)` and the location unchanged to 0.1 uu for
 minutes, while `StuckTime` cycles `0 -> 1 s` and `StuckCount` climbs `1, 2, 3,
 …`: the watchdog fires every second and **every launch is swallowed**. Measure
 the clearance before touching the graph:
 
-- `Scripts/_probe_level_clearance.py` — the slot at that spawn is `90` uu above
-  the capsule centre and `120` below, while the capsule is `150 / 150`. The
-  capsule therefore starts the frame penetrating, and
-  `SafeMoveUpdatedComponent` performs **no move at all** (the launch is not
-  slowed down, it never runs).
-- `Scripts/_probe_hit_owner2.py` — switching `TM_Background`'s collision off
-  frees the traces, so the level's `PaperTileMapActor` is what it spawns inside,
-  not a platform seam.
+- `Scripts/_probe_level_clearance.py` - the slot at that spawn is `90` uu above
+ the capsule centre and `120` below, while the capsule is `150 / 150`. The
+ capsule therefore starts the frame penetrating, and
+ `SafeMoveUpdatedComponent` performs **no move at all** (the launch is not
+ slowed down, it never runs).
+- `Scripts/_probe_hit_owner2.py` - switching `TM_Background`'s collision off
+ frees the traces, so the level's `PaperTileMapActor` is what it spawns inside,
+ not a platform seam.
 - `Scripts/_sample_skull_stuck.py` (`Scripts/_watch_pie_skull.py` polls it once
-  a second) — prints `mode / isFlying / StuckCount / StuckTime /
-  LastMoveLocation / HomeLocation` next to the capsule figures, which is the
-  whole diagnosis in one shot.
+ a second) - prints `mode / isFlying / StuckCount / StuckTime /
+ LastMoveLocation / HomeLocation` next to the capsule figures, which is the
+ whole diagnosis in one shot.
 
 Engine trail, UE 4.27 `CharacterMovementComponent.cpp`: `Launch()` only stores
 `PendingLaunchVelocity`; `HandlePendingLaunch()` copies it into `Velocity` and
@@ -1327,15 +1327,15 @@ and `PhysFlying` applies fluid friction (`0.5 * MaxFlySpeed`) to the velocity
 *before* it moves. That is why the skull sits in `MOVE_Flying` with a velocity
 of exactly `0` although it is launched every second, and why the two launches
 are useless inside geometry while the `>= 3` reset is the only thing that can
-still save it — provided `HomeLocation` is a point the capsule fits in.
+still save it - provided `HomeLocation` is a point the capsule fits in.
 
 Fix applied 9 Nov 2026: the instance moved to `(-1258.8, 13, 730)` in memory
 (`Scripts/_apply_skull_respawn_fix.py`, level **not** saved; the target is the
 nearest scanned point with `>= 500` uu free vertically and `>= 350` uu on every
 horizontal axis per `Scripts/_probe_skull_respawn_scan.py`). Simulate then reads
 `vel=(±300, 0, ±300)`, `mode=MOVE_Falling`, `StuckCount = 0`, and
-`Scripts/_pie_skull_wedge_test.py` — which teleports the skull back into the
-tile block — reproduces `StuckCount 1 -> 3 -> reset to HomeLocation -> flying
+`Scripts/_pie_skull_wedge_test.py` - which teleports the skull back into the
+tile block - reproduces `StuckCount 1 -> 3 -> reset to HomeLocation -> flying
 again`.
 
 **Rule:** `HomeLocation` must be a spot the capsule fits in. The reset is the
@@ -1343,14 +1343,14 @@ only escape from a pocket with no exit, so a spawn that embeds the capsule makes
 both halves of the fallback dead. Screen a placement with
 `Scripts/_probe_skull_respawn_scan.py` (grid of vertical clearances around the
 current spawn) or point `Scripts/_apply_skull_respawn_fix.py` at a candidate
-with `X=.. Y=.. Z=..` — it traces all six directions and refuses to move anything
+with `X=.. Y=.. Z=..` - it traces all six directions and refuses to move anything
 unless each one has `>= 170` uu free. The watchdog cannot rescue a spawn: it is
 a recovery from *soft* wedges, not from geometry the capsule never fit in.
 Verify a placement with `Scripts/_probe_clearance_6.py` (read-only, traces the
 six axes and prints `VERDICT FITS`) before it is saved, and remember that the
 editor world is not the map file: run `Scripts/_save_level.py` or the placement
 dies with the session, which is how the embedding spawn at `(-1758.8, 13, 610)`
-outlived every "fixed" claim — it was committed to the map, not just in memory.
+outlived every "fixed" claim - it was committed to the map, not just in memory.
 
 **Extra variables** (own; the seven above are unchanged)
 
@@ -1363,7 +1363,7 @@ outlived every "fixed" claim — it was committed to the map, not just in memory
 
 `BeginPlay`, appended after the `LaunchCharacter`: `Set HomeLocation =
 Get Actor Location`; `Set LastMoveLocation = HomeLocation` (read the variable
-back — do not call `Get Actor Location` twice).
+back - do not call `Get Actor Location` twice).
 
 `Event Tick` - append after the existing `SetFacing` call, whose `then` pin is
 otherwise free. Node titles below are what the graph shows after you drop them
@@ -1430,7 +1430,7 @@ inputs, no return value). The entry node's `then` feeds step 1:
 `Select` counts from zero and `Index` is a bool here: `Option 0` is returned when
 `Index` is false (stay put), `Option 1` when it is true (3rd escape -> `HomeLocation`).
 An `Index` that stays `int` behind a `Conv_BoolToInt` behaves the same way and the
-current asset does that — fine, no need to rewire it.
+current asset does that - fine, no need to rewire it.
 Step 3 reads step 1's `Output_Get` pin (the setter's own output) so the comparison
 sees the incremented value, not a race with a fresh getter.
 
@@ -1443,60 +1443,60 @@ first one, and the `>= 3` branch could never fire.
 
 `UnstuckBounce` flips `Facing`, which is a true `±1` here: `BP_EnemyBase` defaults
 it to `1` and `InitEnemy` calls `SetFacing(1)`. If a future change ever left it at
-`0`, the escape would degenerate into a vertical relaunch — which is exactly why
+`0`, the escape would degenerate into a vertical relaunch - which is exactly why
 the third try resets to `HomeLocation` instead of trusting the flip again.
 
 Why these numbers: `20` uu is about 1/15 s of travel at `BounceSpeed = 300`, so an
 ordinary bounce clears the test on the first frame after it moves; `1.0` s is long
 enough that a slow bounce off a slope is not mistaken for a stuck one. Three
 consecutive escapes inside one "no real movement" window mean the pocket has no
-exit, hence the reset to the skull's **own** spawn — never `PlayerStart`, which is
-the A2e bug — because a reset the player can see beats a contact-lethal enemy
+exit, hence the reset to the skull's **own** spawn - never `PlayerStart`, which is
+the A2e bug - because a reset the player can see beats a contact-lethal enemy
 vibrating invisibly inside terrain.
 
 The watchdog is a safety net, **not** a substitute for A2e defects 4–5
 (`HitCooldown`, and the hit event's unconnected oblique-normal `else` pin): those
 are the reasons it gets pinned. `BP_Bat` and `BP_Ghost` must not copy this
-function — their `Tick` moves them under AI control, so "no displacement for 1 s"
+function - their `Tick` moves them under AI control, so "no displacement for 1 s"
 is a normal state for them.
 
 Three wires in this recipe are easy to get wrong and the blueprint compiles
 anyway:
 
 - **the distance branch's `then`/`else`**: `then` is the *not-moving* leg (add
-  `DeltaSeconds`), `else` is the moving leg (reset). Swapped, the skull counts
-  while it travels and calls the escape every frame while it sits still.
+ `DeltaSeconds`), `else` is the moving leg (reset). Swapped, the skull counts
+ while it travels and calls the escape every frame while it sits still.
 - **unlinked vector pins**: a fresh `Set LastMoveLocation` writes `(0,0,0)`, so
-  the distance check silently becomes "distance to the world origin".
+ the distance check silently becomes "distance to the world origin".
 - **the `1.0` gate** must hang off the counting leg (the `Set StuckTime` that
-  reads `Float + Float`). Anywhere else and either the escape never fires or it
-  fires every tick. It also needs **exactly one** exec input: leaving the reset
-  row's `Set StuckCount` wired into it too looks harmless because `StuckTime` was
-  just zeroed, but `0 + DeltaSeconds >= 1.0` turns true on any frame longer than
-  a second and bounces a skull that was only walking.
+ reads `Float + Float`). Anywhere else and either the escape never fires or it
+ fires every tick. It also needs **exactly one** exec input: leaving the reset
+ row's `Set StuckCount` wired into it too looks harmless because `StuckTime` was
+ just zeroed, but `0 + DeltaSeconds >= 1.0` turns true on any frame longer than
+ a second and bounces a skull that was only walking.
 
 Check the hand work with `py -3 Scripts/_verify_skull_fallback.py`. It re-exports
 the asset and prints 14 PASS/FAIL/PENDING rules: the four variables; the
 `UnstuckBounce` graph plus its launch / idle / teleport / flip nodes; and eight
-watchdog rules — the `VSize2D(Location - LastMoveLocation)` displacement wiring,
+watchdog rules - the `VSize2D(Location - LastMoveLocation)` displacement wiring,
 the two branch legs, the `1.0` gate behind the accumulated time, that gate
 having a single exec source, both watchdog resets reading `Get Actor Location`,
 the `NOT bIsDead` guard, and the `UnstuckBounce` call actually sitting on the
 exec path out of `ReceiveTick` rather than floating in the graph. It reads
 `EventGraph` (and the T3D variable table) because the T3D export in this build
 does not carry the compiler ubergraph, and a swapped `then`/`else` or an
-unlinked pin looks fine in a screenshot — which is why those have rules of their
+unlinked pin looks fine in a screenshot - which is why those have rules of their
 own.
 
 The pin names in those tables were read straight out of the asset with
 `py -3 Scripts/_t3d_node_pins.py <file.T3D> [--graph EventGraph] [regex]`. It
 prints every live node with its exact pin names, directions, types, defaults and
-links, which is the fastest way to settle "what is this pin called" — or to see
+links, which is the fastest way to settle "what is this pin called" - or to see
 why a wire was refused.
 
 ---
 
-### 6.8 Bat — `BP_Bat`
+### 6.8 Bat - `BP_Bat`
 
 **Goal (21 Oct 2026 revision):** hangs until the player enters its **trigger
 sphere** (1000), then chases directly like the Ghost but **collides with walls
@@ -1524,7 +1524,7 @@ the Bat-specific hit branch in `RefreshStateFlipbook`: on a valid hit
 `bDealContactDamage`, then call the parent so the Flying flipbook is selected.
 `ChaseSpeed` is inherited from `BP_EnemyBase`; do not add it again.
 
-**Status (5 Nov 2026 — three playtest bugs):** all three are verified fixed
+**Status (5 Nov 2026 - three playtest bugs):** all three are verified fixed
 in PIE. The live `RefreshStateFlipbook` contains the 13-node hit branch
 from `Scripts/_bp_bat_hit_aggro_only.txt` (Entry → `IfThenElse_1`; true sets the
 four flags, false joins the parent), plus a manual `Set MaxFlySpeed =
@@ -1534,28 +1534,28 @@ remains staged in `Scripts/_bp_bat_refresh_modified_v2.txt` for a clean
 re-paste; it also contains the hit-path `K2_ClearTimer("HangIdle")`. The three
 bugs were distinct:
 
-1. **No aggro after a hit** — without that Entry → branch wire the whole hit
-   branch is dead, so a shot from outside `TriggerRadius=1000` leaves the Bat
-   hanging.
-2. **Slow chase after a hit** — setting `bChasing=true` alone does not change
-   `CharacterMovement.MaxFlySpeed`; it stays at the flying default `400` until
-   `StartChase` runs. A hit before the normal trigger path therefore chases at
-   `400`, not `1000`. The hit chain now writes
-   `MaxFlySpeed = ChaseSpeed` at its end (plus the
-   `CharacterMovement`/`ChaseSpeed` getters); `MaxAcceleration=8192` makes
-   the change immediate.
-3. **Idle animation while chasing** — the `BeginPlay` `HangIdle` timer is `0.6 s`
-   while the normal `StartChase` timer is `0.5 s`. If the player enters the
-   sphere very soon after BeginPlay (or a hit fires the hit branch), the
-   `HangIdle` callback can land **after** `StartChase` and overwrite
-   `FLB_Bat_Flying` with `FLB_Bat_Hanging`. **Applied fix:** the live
-   EventGraph `HangIdle` custom event is gated on `bTriggered` (optionally
-   `bTriggered OR bIsDead`) and returns without playing the hanging flipbook
-   once the Bat has been triggered. This fixes both the normal and hit paths
-   without relying on timer ordering. Alternative: call
-   `K2_ClearTimer("HangIdle")` on the hit chain and shorten the `BeginPlay`
-   timer to `0.3 s`. Do not remove the timer: it is what starts the hanging
-   idle loop.
+1. **No aggro after a hit** - without that Entry → branch wire the whole hit
+ branch is dead, so a shot from outside `TriggerRadius=1000` leaves the Bat
+ hanging.
+2. **Slow chase after a hit** - setting `bChasing=true` alone does not change
+ `CharacterMovement.MaxFlySpeed`; it stays at the flying default `400` until
+ `StartChase` runs. A hit before the normal trigger path therefore chases at
+ `400`, not `1000`. The hit chain now writes
+ `MaxFlySpeed = ChaseSpeed` at its end (plus the
+ `CharacterMovement`/`ChaseSpeed` getters); `MaxAcceleration=8192` makes
+ the change immediate.
+3. **Idle animation while chasing** - the `BeginPlay` `HangIdle` timer is `0.6 s`
+ while the normal `StartChase` timer is `0.5 s`. If the player enters the
+ sphere very soon after BeginPlay (or a hit fires the hit branch), the
+ `HangIdle` callback can land **after** `StartChase` and overwrite
+ `FLB_Bat_Flying` with `FLB_Bat_Hanging`. **Applied fix:** the live
+ EventGraph `HangIdle` custom event is gated on `bTriggered` (optionally
+ `bTriggered OR bIsDead`) and returns without playing the hanging flipbook
+ once the Bat has been triggered. This fixes both the normal and hit paths
+ without relying on timer ordering. Alternative: call
+ `K2_ClearTimer("HangIdle")` on the hit chain and shorten the `BeginPlay`
+ timer to `0.3 s`. Do not remove the timer: it is what starts the hanging
+ idle loop.
 
 **BeginPlay:** `InitEnemy`; `Set bDealContactDamage=false`;
 `PlayStateFlipbook(CeilingInFlipbook,false)`;
@@ -1566,7 +1566,7 @@ bIsDead`); false → `PlayStateFlipbook(HangingFlipbook,true)`; true → return.
 The older alternative keeps the unconditional play and relies on the `0.3 s`
 timer plus `K2_ClearTimer("HangIdle")` on the hit chain.
 
-**`Event Tick` — trigger**
+**`Event Tick` - trigger**
 
 ```text
 Branch: bTriggered OR bIsDead
@@ -1606,8 +1606,8 @@ the Bat reach that speed immediately instead of drifting slowly after a hit.
 The bat is a normal health enemy: `AnyDamage` / `Kill` from the base. Contact
 damage is enabled only after the trigger, so a hanging bat is safe to touch.
 
-**Status (7 Nov 2026 — "still slows / turns invisible after a hit"):** the saved
-`BP_Bat` itself is intact — a headless T3D export shows the 17-node
+**Status (7 Nov 2026 - "still slows / turns invisible after a hit"):** the saved
+`BP_Bat` itself is intact - a headless T3D export shows the 17-node
 `RefreshStateFlipbook` (`bWasKnockedBack` → clear + `bTriggered`/`bChasing`/
 `bDealContactDamage` → `MaxFlySpeed = ChaseSpeed` → parent), the EventGraph
 `HangIdle` gate on `bTriggered OR bIsDead`, and the live CDO still has
@@ -1618,9 +1618,9 @@ every other character are on `Y=0`. Its sprite therefore rendered behind the
 terrain plane (hidden under floor/wall tiles) and its capsule sat ~70 uu inside
 the collision slab, so collision resolution could stop it (looks slow) or push
 it behind a wall while it kept chasing. The instance is now at `Y=0`. Keep
-flyers on the terrain plane — see `EnemyPlacement.md` §2.
+flyers on the terrain plane - see `EnemyPlacement.md` §2.
 
-**Status (7 Nov 2026 — second pass, "still slow after a hit", FIXED):** the `Y`
+**Status (7 Nov 2026 - second pass, "still slow after a hit", FIXED):** the `Y`
 fix only removed the *invisible* half. The remaining slowdown was the **shared
 knockback**. `BP_EnemyBase.Event AnyDamage` called
 `LaunchCharacter((±KnockbackForce, 0, 0), bXYOverride=true, bZOverride=false)`.
@@ -1634,30 +1634,30 @@ lands and then keeps walking at `MaxWalkSpeed=100`; `MaxFlySpeed=1000` never
 applies while it is not in `MOVE_Flying`. This also explains the intermittency:
 a hit with `Vz ≈ 0` (Bat exactly level with the player) leaves the mode alone.
 `BP_Bat` is the only enemy with `KnockbackForce=0` (every other CDO was `200`
-when this was diagnosed; retuned to `1200` later the same day — §4.2), so the
+when this was diagnosed; retuned to `1200` later the same day - §4.2), so the
 base pin change is a Bat-only behaviour change in practice.
 
 Two fixes exist, either one is enough, and `Scripts/_check_bat_hit_knockback.py`
 reports PASS on either and FAIL when neither is in the asset:
 
-1. **Root cause (`BP_EnemyBase`, A1) — APPLIED 7 Nov 2026:** `LaunchCharacter →
-   Z Override` = `true`. Live export: `K2Node_CallFunction_28`,
-   `bZOverride='true'`; checker `RESULT: PASS (A: bZOverride=true)`;
-   `_verify_enemy_base.py` still `45 PASS / 0 FAIL`. A zero
-   `KnockbackForce` now sends a zero vector and `HandlePendingLaunch()`
-   returns early. Walkers keep their knockback: their arc comes from the
-   authored `MakeVector.Z` lift (`KnockbackForce × 0.4`, §4.2) rather than from
-   the `Vz ≈ 0` they used to inherit, so the pin flip and the retune agree.
-2. **Bat only (A2) — not needed now:** `BP_Bat` Event Graph,
-   `ReceiveTick → Set Movement Mode (Flying) → Bat Tick Logic`. The pre-wired
-   node is in `Scripts/_bp_bat_flying_guard_paste.txt` (paste it into the Event
-   Graph). The Bat re-asserts its shell mode every frame; `SetMovementMode`
-   early-outs when the mode is unchanged, so the cost is one enum compare. This
-   also covers a future non-zero knockback or any other `LaunchCharacter` on the
-   Bat.
+1. **Root cause (`BP_EnemyBase`, A1) - APPLIED 7 Nov 2026:** `LaunchCharacter →
+ Z Override` = `true`. Live export: `K2Node_CallFunction_28`,
+ `bZOverride='true'`; checker `RESULT: PASS (A: bZOverride=true)`;
+ `_verify_enemy_base.py` still `45 PASS / 0 FAIL`. A zero
+ `KnockbackForce` now sends a zero vector and `HandlePendingLaunch()`
+ returns early. Walkers keep their knockback: their arc comes from the
+ authored `MakeVector.Z` lift (`KnockbackForce × 0.4`, §4.2) rather than from
+ the `Vz ≈ 0` they used to inherit, so the pin flip and the retune agree.
+2. **Bat only (A2) - not needed now:** `BP_Bat` Event Graph,
+ `ReceiveTick → Set Movement Mode (Flying) → Bat Tick Logic`. The pre-wired
+ node is in `Scripts/_bp_bat_flying_guard_paste.txt` (paste it into the Event
+ Graph). The Bat re-asserts its shell mode every frame; `SetMovementMode`
+ early-outs when the mode is unchanged, so the cost is one enum compare. This
+ also covers a future non-zero knockback or any other `LaunchCharacter` on the
+ Bat.
 
 The `RefreshStateFlipbook` hit branch (`MaxFlySpeed = ChaseSpeed`) is necessary
-but not sufficient — it fixes the *cap*, not the movement mode.
+but not sufficient - it fixes the *cap*, not the movement mode.
 
 ---
 
@@ -1669,67 +1669,67 @@ but not sufficient — it fixes the *cap*, not the movement mode.
 > `Docs/EnemyWorkPlan.md` assigns this order to three slots (A1/A2/C); B's
 > stationary/flyers are A2's now. The "do not skip ahead" rule still applies to
 > **walkers**: they waited for the M1 `BP_EnemyBase` gate, which went green on
-> 8 Nov 2026 (`EnemyWorkPlan.md` §10) — walker graphs and walker PIE are now
+> 8 Nov 2026 (`EnemyWorkPlan.md` §10) - walker graphs and walker PIE are now
 > unblocked. Stationary/flyer children
 > (`SpikeTurtle`, `Ghost`, `Bat`, `FloatingSkull`) and the projectile/puddle/
 > shooter support may be built in parallel because they do not read the walker
 > AI.
 
 0. **Trap contract first (DONE - 14 PASS).** `Docs/TrapTriggers.md` §4.0
-   audits the live graphs: `BP_TrapBase`, `BP_Trap_Spikes`, `BP_Trap_FakeFloor`
-   and `BP_Trap_FallPlat` are player-only and **PASS**. `BP_KillVolume` passes
-   both branches (`BPI_Killable` player `Kill`; `Enemy`-tagged `Destroy Actor`
-   with `Target = OtherActor`). `BP_EnemyBase` implements `BPI_Killable`. Run
-   `py -3 Scripts\_verify_traps.py` to confirm 14 PASS before enemy behaviour
-   work.
-0a. **DONE — contact fix (24 Oct 2026; capsule follow-up 25 Oct).**
-    `ContactBox` is on `BP_EnemyBase` (`Pawn=Overlap`, all else `Ignore`,
-    generate overlaps), its `On Component Begin Overlap` is bound to the
-    contact chain, and `CollisionCylinder` is now `Pawn=Overlap` on all four
-    classes so the player cannot stand on the enemy. The verifiers report
-    **52 PASS / 0 FAIL** and **4 PASS / 0 FAIL**. See `EnemyAI.md` §9.
-0b. **DONE — `BP_EnemyPlatform`** — box marker (no collision, hidden in game);
-    seven auto zones exist in `L_Level_01`. The boolean is `bEnabled=true`; the
-    old `bEnable` name is gone (live check 24 Oct 2026: `Zone` extent
-    `(50,50,20)`, `NoCollision`, hidden, `PatrolInset=80`). See
-    `EnemyPlacement.md` for per-enemy minimum widths.
-1. **`BP_EnemyBase` — shared health block DONE; AI core NEXT.** Class Settings
-   already implements `BPI_Killable`; `InitEnemy`, `AnyDamage`, `Kill`, contact
-   overlap, `Die`, `PlayStateFlipbook`, `SetFacing`, `ClearIFrames`,
-   `RecoverFromHit` and `RefreshStateFlipbook` are verified. Add the
-   `EnemyAI.md` §4–7 variables and helpers next. Compile + save.
+ audits the live graphs: `BP_TrapBase`, `BP_Trap_Spikes`, `BP_Trap_FakeFloor`
+ and `BP_Trap_FallPlat` are player-only and **PASS**. `BP_KillVolume` passes
+ both branches (`BPI_Killable` player `Kill`; `Enemy`-tagged `Destroy Actor`
+ with `Target = OtherActor`). `BP_EnemyBase` implements `BPI_Killable`. Run
+ `py -3 Scripts\_verify_traps.py` to confirm 14 PASS before enemy behaviour
+ work.
+0a. **DONE - contact fix (24 Oct 2026; capsule follow-up 25 Oct).**
+ `ContactBox` is on `BP_EnemyBase` (`Pawn=Overlap`, all else `Ignore`,
+ generate overlaps), its `On Component Begin Overlap` is bound to the
+ contact chain, and `CollisionCylinder` is now `Pawn=Overlap` on all four
+ classes so the player cannot stand on the enemy. The verifiers report
+ **52 PASS / 0 FAIL** and **4 PASS / 0 FAIL**. See `EnemyAI.md` §9.
+0b. **DONE - `BP_EnemyPlatform`** - box marker (no collision, hidden in game);
+ seven auto zones exist in `L_Level_01`. The boolean is `bEnabled=true`; the
+ old `bEnable` name is gone (live check 24 Oct 2026: `Zone` extent
+ `(50,50,20)`, `NoCollision`, hidden, `PatrolInset=80`). See
+ `EnemyPlacement.md` for per-enemy minimum widths.
+1. **`BP_EnemyBase` - shared health block DONE; AI core NEXT.** Class Settings
+ already implements `BPI_Killable`; `InitEnemy`, `AnyDamage`, `Kill`, contact
+ overlap, `Die`, `PlayStateFlipbook`, `SetFacing`, `ClearIFrames`,
+ `RecoverFromHit` and `RefreshStateFlipbook` are verified. Add the
+ `EnemyAI.md` §4–7 variables and helpers next. Compile + save.
 
-   **Harness ready (19 Oct, contact check added 24 Oct):**
-   `py -3 Scripts\_verify_enemy_base.py` checks this whole block from a fresh
-   T3D + live CDO + a transient spawned instance. It now also verifies the
-   compiled `ContactBox` and its `On Component Begin Overlap` chain. Expected
-   once the box's non-Pawn responses are `Ignore`: **52 PASS / 0 FAIL / 0
-   PENDING**.
-2. **`BP_EnemyProjectile`** — add `SphereCollision` + `ProjectileMovement`;
-   add `InitProjectile`, `BeginPlay`, `On Component Hit`. Compile + save the
-   `_Wood` child. `_Pea` is unused and can remain a shell.
-3. **`BP_ToxicPuddle`** — add `ToxicBox` (OverlapAllDynamic) and the overlap
-   kill. Compile + save.
-4. **`BP_ShooterEnemyBase`** — fire timer, `TryFire`, `EndAttack`; compile.
-   Then `BP_WoodLog` only (Class Defaults + rectangular detection/de-aggro +
-   horizontal attack); `BP_PeaPlant` is not used.
-5. **`BP_SpikeTurtle`** — spike cycle and idle alternation only. **No patrol**
-   and no detection; `bInvulnerable=true`, `bUseHealth=false`.
-6. **`BP_Rock1/2/3`** — patrol + rectangular detection/chase + `Die` split
-   override; set `ChildRockClass`. Pieces adopt their landing platform.
-7. **`BP_Snail`** — normal ledge-bound patrol, `Die` shell override, shell
-   ledge-bound wall reaction. No detection.
-8. **`BP_Ghost`** — invisible start, sphere aggro, visible/hidden loop, direct
-   through-wall chase, no de-aggro. Hidden = no collision/contact/hits.
-9. **`BP_ToxicSlime`** — ledge-bound patrol + puddle timer. No detection.
-10. **`BP_Rhino`** — long rectangle detection, charge, **4 wall health**,
-    turn after each wall, bullets no-op.
-11. **`BP_FloatingSkull`** — slow bullet-like bounce + `Event Hit` toggle.
-12. **`BP_Bat`** — hang → smaller-sphere trigger → direct chase with collision;
-    no de-aggro.
+ **Harness ready (19 Oct, contact check added 24 Oct):**
+ `py -3 Scripts\_verify_enemy_base.py` checks this whole block from a fresh
+ T3D + live CDO + a transient spawned instance. It now also verifies the
+ compiled `ContactBox` and its `On Component Begin Overlap` chain. Expected
+ once the box's non-Pawn responses are `Ignore`: **52 PASS / 0 FAIL / 0
+ PENDING**.
+2. **`BP_EnemyProjectile`** - add `SphereCollision` + `ProjectileMovement`;
+ add `InitProjectile`, `BeginPlay`, `On Component Hit`. Compile + save the
+ `_Wood` child. `_Pea` is unused and can remain a shell.
+3. **`BP_ToxicPuddle`** - add `ToxicBox` (OverlapAllDynamic) and the overlap
+ kill. Compile + save.
+4. **`BP_ShooterEnemyBase`** - fire timer, `TryFire`, `EndAttack`; compile.
+ Then `BP_WoodLog` only (Class Defaults + rectangular detection/de-aggro +
+ horizontal attack); `BP_PeaPlant` is not used.
+5. **`BP_SpikeTurtle`** - spike cycle and idle alternation only. **No patrol**
+ and no detection; `bInvulnerable=true`, `bUseHealth=false`.
+6. **`BP_Rock1/2/3`** - patrol + rectangular detection/chase + `Die` split
+ override; set `ChildRockClass`. Pieces adopt their landing platform.
+7. **`BP_Snail`** - normal ledge-bound patrol, `Die` shell override, shell
+ ledge-bound wall reaction. No detection.
+8. **`BP_Ghost`** - invisible start, sphere aggro, visible/hidden loop, direct
+ through-wall chase, no de-aggro. Hidden = no collision/contact/hits.
+9. **`BP_ToxicSlime`** - ledge-bound patrol + puddle timer. No detection.
+10. **`BP_Rhino`** - long rectangle detection, charge, **4 wall health**,
+ turn after each wall, bullets no-op.
+11. **`BP_FloatingSkull`** - slow bullet-like bounce + `Event Hit` toggle.
+12. **`BP_Bat`** - hang → smaller-sphere trigger → direct chase with collision;
+ no de-aggro.
 
 After each asset: **Compile + Save** (Ctrl+S). A red compile error in a child is
-usually a missing variable/function in the parent — fix the parent first.
+usually a missing variable/function in the parent - fix the parent first.
 
 ### 7.2 Automated verification (already run)
 
@@ -1808,79 +1808,79 @@ non-Pawn responses are `Ignore`: **44 PASS / 0 FAIL / 2 PENDING** until the
 ### 7.4 Known limits and deliberate decisions
 
 - **No graph authoring from Python.** Event graphs, functions, variables,
-  interfaces and SCS components are hand work in this UE 4.27.2 build. The
-  generator only creates/configured the shells.
+ interfaces and SCS components are hand work in this UE 4.27.2 build. The
+ generator only creates/configured the shells.
 - **`BP_EnemyBase` health/contact block is complete (44 PASS, 24 Oct).** `Kill`,
-  `AnyDamage`/health, the `ContactBox` overlap chain, `Die` and the helper
-  bodies are in place, so bullets damage enemies and `BP_KillVolume` can still
-  identify and destroy them. The AI core (patrol/aggro/knockback) is the next
-  block, not part of this completed health work. Ordinary traps must **never**
-  damage enemies.
+ `AnyDamage`/health, the `ContactBox` overlap chain, `Die` and the helper
+ bodies are in place, so bullets damage enemies and `BP_KillVolume` can still
+ identify and destroy them. The AI core (patrol/aggro/knockback) is the next
+ block, not part of this completed health work. Ordinary traps must **never**
+ damage enemies.
 - **`bCanMove` is a shared-AI gate.** It is a Blueprint boolean, not a
-  `CharacterMovement` property. Walkers keep it true (Wood Log temporarily
-  false while firing); stationary/flyers set it false so the base walker loop
-  is skipped while their own Tick/Launch moves them. See `EnemyAI.md` §4.3.
+ `CharacterMovement` property. Walkers keep it true (Wood Log temporarily
+ false while firing); stationary/flyers set it false so the base walker loop
+ is skipped while their own Tick/Launch moves them. See `EnemyAI.md` §4.3.
 - **Wood Log is the only shooter; Pea Plant is intentionally unused.** The
-  `BP_PeaPlant` and `BP_EnemyProjectile_Pea` assets remain in the project but
-  are not part of the build order or required PIE tests. Wood Log now uses a
-  **finite horizontal rectangle** (`1400×500`), same-platform/de-aggro and
-  horizontal-only fire; it no longer shoots from anywhere in the level. See
-  `EnemyAI.md` §8.9.
+ `BP_PeaPlant` and `BP_EnemyProjectile_Pea` assets remain in the project but
+ are not part of the build order or required PIE tests. Wood Log now uses a
+ **finite horizontal rectangle** (`1400×500`), same-platform/de-aggro and
+ horizontal-only fire; it no longer shoots from anywhere in the level. See
+ `EnemyAI.md` §8.9.
 - **`BP_EnemyProjectile` and `BP_ToxicPuddle` have no collision/movement**
-  until the hand-added components in §5.2/§5.4.
+ until the hand-added components in §5.2/§5.4.
 - **`ContactBox` contact fix is done (24 Oct; capsule follow-up 25 Oct).** The
-  box is on `BP_EnemyBase` (`Pawn=Overlap`, all other channels `Ignore`,
-  generate overlaps) and its `On Component Begin Overlap` is bound to the
-  contact chain. `CollisionCylinder` is now `Pawn=Overlap` on all four classes,
-  so the player falls through the enemy and cannot stand on it; `WorldStatic` /
-  `WorldDynamic` remain `Block`. The verifiers hold 52 PASS / 0 FAIL and
-  4 PASS / 0 FAIL. See `EnemyAI.md` §9.
+ box is on `BP_EnemyBase` (`Pawn=Overlap`, all other channels `Ignore`,
+ generate overlaps) and its `On Component Begin Overlap` is bound to the
+ contact chain. `CollisionCylinder` is now `Pawn=Overlap` on all four classes,
+ so the player falls through the enemy and cannot stand on it; `WorldStatic` /
+ `WorldDynamic` remain `Block`. The verifiers hold 52 PASS / 0 FAIL and
+ 4 PASS / 0 FAIL. See `EnemyAI.md` §9.
 - **Player has no health.** Contact and projectiles call `Kill`; add health to
-  `BP_Player` later if you want multi-hit damage. `ContactDamage` is `1.0`
-  everywhere; the old `2.0` turtle/shell values are removed.
+ `BP_Player` later if you want multi-hit damage. `ContactDamage` is `1.0`
+ everywhere; the old `2.0` turtle/shell values are removed.
 - **`Kill` time guard is 0.05 s.** It exists because `BP_Projectile` sends
-  `ApplyPointDamage` then `Kill` in the same frame. If you add the one-node
-  `Actor Has Tag("Enemy")` gate to `BP_Projectile`, remove the guard.
+ `ApplyPointDamage` then `Kill` in the same frame. If you add the one-node
+ `Actor Has Tag("Enemy")` gate to `BP_Projectile`, remove the guard.
 - **Capsule sizes are art-derived, not gameplay-tuned.** They fit the frame
-  sizes but are narrower than the widest art (a capsule cannot be flat/wide);
-  tune per enemy after the first PIE pass.
+ sizes but are narrower than the widest art (a capsule cannot be flat/wide);
+ tune per enemy after the first PIE pass.
 - **Toxic puddle art is a placeholder.** `SPR_ToxicPuddleArt` is a generated
-  32x16 puddle (`T_Slime_Puddle_D`), not final art. Replace it when the art
-  exists.
+ 32x16 puddle (`T_Slime_Puddle_D`), not final art. Replace it when the art
+ exists.
 - **Rock cap is best-effort.** `Get All Actors of Class` is not atomic across
-  simultaneous deaths; the natural 1 → 2 → 4 tree stays at 7 live pieces.
+ simultaneous deaths; the natural 1 → 2 → 4 tree stays at 7 live pieces.
 - **Rhino uses 4 wall health, not player damage.** `bInvulnerable=true` makes
-  `AnyDamage`/`Kill` no-ops; each wall `Event Hit` subtracts 1, turns it around,
-  and the 4th hit calls `Die`. `BP_KillVolume` can still remove it by tag.
+ `AnyDamage`/`Kill` no-ops; each wall `Event Hit` subtracts 1, turns it around,
+ and the 4th hit calls `Die`. `BP_KillVolume` can still remove it by tag.
 - **Snail shell is invulnerable, not `bIsDead`.** It keeps `bIsDead=false` so
-  contact overlap still runs; `bInvulnerable=true` blocks `AnyDamage` and
-  `Kill`. Its `Die` override returns immediately while `bShellPhase`. Shell
-  contact is `1.0`.
+ contact overlap still runs; `bInvulnerable=true` blocks `AnyDamage` and
+ `Kill`. Its `Die` override returns immediately while `bShellPhase`. Shell
+ contact is `1.0`.
 - **Ghost hidden phase is fully intangible.** Hidden = sprite off, collision
-  off, `bInvulnerable=true`, contact off. Visible = vulnerable and contact `1`;
-  it phases through `WorldStatic` walls. There is no optional invisibility
-  toggle and no de-aggro after the sphere trigger.
+ off, `bInvulnerable=true`, contact off. Visible = vulnerable and contact `1`;
+ it phases through `WorldStatic` walls. There is no optional invisibility
+ toggle and no de-aggro after the sphere trigger.
 - **Skull ON is fully invulnerable** because base `AnyDamage` and `Kill` both
-  read `bInvulnerable`; OFF is vulnerable and harmless. Bounce speed is ~300,
-  slower than the 900 bullet.
+ read `bInvulnerable`; OFF is vulnerable and harmless. Bounce speed is ~300,
+ slower than the 900 bullet.
 - **Spike Turtle is stationary scenery.** No patrol, no detection; it is
-  permanently invulnerable to the player and dies only via `BP_KillVolume`.
-  Contact is harmful only while spikes are out.
+ permanently invulnerable to the player and dies only via `BP_KillVolume`.
+ Contact is harmful only while spikes are out.
 - **Walkers use authored `BP_EnemyPlatform` zones.** If a platform has no zone,
-  enemies will not patrol there. Stairs are deliberately not zones; a knockback
-  into a stair step makes the enemy `Stranded`, and it drops to the nearest
-  lower zone only if one is authored. If none exists it **stays put** instead
-  of jumping into a pit. See `EnemyAI.md` §3 and §7.
+ enemies will not patrol there. Stairs are deliberately not zones; a knockback
+ into a stair step makes the enemy `Stranded`, and it drops to the nearest
+ lower zone only if one is authored. If none exists it **stays put** instead
+ of jumping into a pit. See `EnemyAI.md` §3 and §7.
 - **No navmesh/pathfinding.** Walkers turn at walls; Bat can stick on a wall.
-  This is accepted for the current scope.
+ This is accepted for the current scope.
 - **Enemies are not placed for production yet.** Only `BP_Snail` is currently
-  in `L_Level_01` at `(-451, 9, 225)`; it does not match an auto zone, so treat
-  it as a leftover test instance. Drag production instances into `L_Level_01`
-  (or a test map), place a `BP_EnemyPlatform` under walkers, and set their Class
-  Defaults.
+ in `L_Level_01` at `(-451, 9, 225)`; it does not match an auto zone, so treat
+ it as a leftover test instance. Drag production instances into `L_Level_01`
+ (or a test map), place a `BP_EnemyPlatform` under walkers, and set their Class
+ Defaults.
 - **Auto Possess AI is enabled** (`Placed In World Or Spawned`) so
-  `Add Movement Input` works without a custom AI controller. There is still no
-  Behavior Tree, perception, or navmesh logic.
+ `Add Movement Input` works without a custom AI controller. There is still no
+ Behavior Tree, perception, or navmesh logic.
 - **No C++.** This remains a Blueprint-only project.
 
 ### 7.5 Files touched by this work

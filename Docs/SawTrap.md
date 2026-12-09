@@ -16,10 +16,10 @@ deleted; the only code that writes `TrapRoot`'s location is the tick's `VLerp`.
 The two older defects are closed:
 
 - the transform no longer snaps - the activation snap is gone, and the position
-  is always `VLerp(StartLocation, TargetLocation, alpha)`;
+ is always `VLerp(StartLocation, TargetLocation, alpha)`;
 - the blade spins - `Sprite -> Play` is called once in `ActivateSaw`, after
-  `Stop` + `Set Playback Position(0)` (the call that used to live in
-  `FinishSawMorph`).
+ `Stop` + `Set Playback Position(0)` (the call that used to live in
+ `FinishSawMorph`).
 
 The morph path (`SawTick_Morph`, `FinishSawMorph`, `MorphElapsed`,
 `MorphAlpha`, `bTransitioning`) still exists in the asset but is **dead code**:
@@ -49,7 +49,7 @@ One Blueprint for every saw instance. The same class covers:
 
 - a normal, always-visible saw obstacle;
 - a visible **saw-off** prop that turns on / grows when the player walks near
-  (the "sawoff" surprise);
+ (the "sawoff" surprise);
 - a hidden trap that is invisible until the player enters its reveal volume;
 - a **rail saw** that sweeps back and forth between two designer-placed points;
 - a **one-way pass** saw that crosses once per cycle and wraps.
@@ -148,27 +148,27 @@ Create the pivot once in the parent, where `Sprite` and `Trigger` are local:
 
 1. Open `Content/DontTrustTheLevels/Traps/Blueprints/BP_TrapBase`.
 2. Components -> **+ Add** -> **Scene Component**, rename it **`TrapRoot`**.
-   It stays a child of `DefaultSceneRoot`; leave its relative transform at
-   `(0,0,0)`, scale `1`.
+ It stays a child of `DefaultSceneRoot`; leave its relative transform at
+ `(0,0,0)`, scale `1`.
 3. Drag **`Sprite`** onto **`TrapRoot`**, then drag **`Trigger`** onto
-   **`TrapRoot`**. These components are local to `BP_TrapBase`, so the editor
-   allows the reparent.
+ **`TrapRoot`**. These components are local to `BP_TrapBase`, so the editor
+ allows the reparent.
 4. Compile and save `BP_TrapBase`.
 5. Open `BP_Trap_Saw_New`; `TrapRoot` is now inherited, and `Sprite`/`Trigger`
-   are already under it. Do not add a second `TrapRoot`, and do not try to
-   reparent inherited components in the child.
+ are already under it. Do not add a second `TrapRoot`, and do not try to
+ reparent inherited components in the child.
 6. In `BP_Trap_Saw_New`, add the local components:
-   **+ Add** -> **Box Collision**, rename it **`RevealBox`**;
-   **+ Add** -> **Scene Component**, rename it **`SweepStart`**;
-   **+ Add** -> **Scene Component**, rename it **`SweepEnd`**.
+ **+ Add** -> **Box Collision**, rename it **`RevealBox`**;
+ **+ Add** -> **Scene Component**, rename it **`SweepStart`**;
+ **+ Add** -> **Scene Component**, rename it **`SweepEnd`**.
 
 All three local components must be children of **`DefaultSceneRoot`**, **never**
 of `TrapRoot`:
 
 - `RevealBox` is a proximity sensor, so it should not scale or move with the
-  blade.
+ blade.
 - `SweepStart` / `SweepEnd` **define** the motion; parenting them to the thing
-  they move would make the endpoints chase the blade and the sweep degenerate.
+ they move would make the endpoints chase the blade and the sweep degenerate.
 
 This is a shared base-class change: `BP_Trap_Spikes` and `BP_Trap_FallPlat`
 inherit the new identity pivot too. Their relative transforms are unchanged,
@@ -278,9 +278,9 @@ Keep the Event Graph for `BeginPlay`, the `RevealBox` overlap and `Tick`.
 > - `bMovable` **True = sweep**, False = static.
 > - `bPingPong` **True = reverse at the ends**, False = wrap.
 > - `Select` node **Option 1 is the true side**; the `Select Float`
->   **function** is the opposite - `bPickA` true returns **A**.
-> - `bMovable ✔` must give `StartLocation = SweepStart` and
->   `TargetLocation = SweepEnd`.
+> **function** is the opposite - `bPickA` true returns **A**.
+> - `bMovable ` must give `StartLocation = SweepStart` and
+> `TargetLocation = SweepEnd`.
 
 ### 5.1 `ActivateSaw` function
 
@@ -405,14 +405,14 @@ Event BeginPlay
 **Read the combinations:**
 
 - `bStartHidden=false`, `bActivateOnPlayerNear=false`: visible, spinning,
-  lethal at BeginPlay. This is the normal obstacle.
+ lethal at BeginPlay. This is the normal obstacle.
 - `bStartHidden=false`, `bActivateOnPlayerNear=true`: visible **still** blade,
-  lethal trigger already on, `RevealBox` armed. This is the visible saw-off
-  surprise.
+ lethal trigger already on, `RevealBox` armed. This is the visible saw-off
+ surprise.
 - `bStartHidden=true`, `bActivateOnPlayerNear=true`: invisible, trigger off,
-  `RevealBox` armed. This is the hidden trap.
+ `RevealBox` armed. This is the hidden trap.
 - `bStartHidden=true`, `bActivateOnPlayerNear=false`: hidden for the first
-  evaluation, then `ActivateSaw` shows it immediately.
+ evaluation, then `ActivateSaw` shows it immediately.
 
 **The inherited `Trigger` is deliberately still enabled for the visible
 saw-off case.** A visible blade is a normal obstacle; touching it kills even
@@ -553,7 +553,7 @@ contact. `RevealBox` is disabled at BeginPlay; it has no role in this recipe.
 3. `bMovable = false` - no translation, no resizing.
 4. `StartScale = TargetScale = 1.0`.
 5. `RevealBox` extent: `(250, 100, 350)` so it also catches a player who jumps
-   over the blade.
+ over the blade.
 
 The blade is lethal before the reveal (inherited `Trigger` is on) and starts
 spinning when the player enters the box.
@@ -587,10 +587,10 @@ sweep gizmos on the actor, `StartScale = 0.05`, `TargetScale = 1.0` (6.2).
 6. `StartScale = TargetScale = 1.0` for a pure translation.
 7. `TransitionDuration = 2.0` (seconds per leg).
 8. Drag `SweepStart` and `SweepEnd` to the ends of the run:
-   - same Z, `Y = 0` -> horizontal sweep;
-   - same X, different Z -> vertical sweep;
-   - any diagonal is legal, but a pixel-platformer corridor usually wants one
-     axis exactly equal.
+ - same Z, `Y = 0` -> horizontal sweep;
+ - same X, different Z -> vertical sweep;
+ - any diagonal is legal, but a pixel-platformer corridor usually wants one
+ axis exactly equal.
 
 The actor is **where the blade rests**. On activation the blade does not move -
 it starts sliding from that spot toward the end picked by `bSweepTowardEnd`,
@@ -617,35 +617,35 @@ Run in `L_Level_Testing` with one instance of each recipe. **Never** save
 `L_Level_01` while testing.
 
 1. **Static saw:** `bMovable = false` -> the saw stays exactly where placed and
-   still kills on contact.
+ still kills on contact.
 2. **Rail saw, placement:** before activation it sits at its placed spot; on
-   activation it **stays there** and starts sliding - no jump to either gizmo.
+ activation it **stays there** and starts sliding - no jump to either gizmo.
 3. **Rail saw, direction:** flip `bSweepTowardEnd` -> the first slide starts
-   toward the other end (nothing else changes).
+ toward the other end (nothing else changes).
 4. **Rail saw, timing:** one leg takes `TransitionDuration` (stopwatch or log);
-   `2.0` should read as a slow, readable sweep. The **first** leg is shorter if
-   the blade was parked away from the end it heads to (it covers the remaining
-   fraction only).
+ `2.0` should read as a slow, readable sweep. The **first** leg is shorter if
+ the blade was parked away from the end it heads to (it covers the remaining
+ fraction only).
 5. **Rail saw, reversal:** at both ends it changes direction smoothly; no
-   flicker, no per-frame ping-pong between the ends.
+ flicker, no per-frame ping-pong between the ends.
 6. **Rail saw, full cycle:** a ping-pong saw returns to `SweepStart` after
-   `2 * TransitionDuration`.
+ `2 * TransitionDuration`.
 7. **One-way:** `bPingPong = false` -> crosses once per `TransitionDuration`
-   and wraps.
+ and wraps.
 8. **Damage along the line:** stand at the far end (`SweepEnd`), let the blade
-   arrive -> the player dies there. The hitbox must not stay at the placement
-   point.
+ arrive -> the player dies there. The hitbox must not stay at the placement
+ point.
 9. **Bullets / enemies:** fire through the blade and through `RevealBox` ->
-   nothing activates, nothing is damaged.
+ nothing activates, nothing is damaged.
 10. **Hidden saw:** invisible and harmless before reveal; visible, lethal and
-    sweeping after.
+ sweeping after.
 11. **Visible saw-off:** is lethal even before activation (inherited `Trigger`
-    stays on).
+ stays on).
 12. **Respawn:** die and reload -> every saw returns to its placed origin form
-    and hidden state.
+ and hidden state.
 13. **Two saws, different durations:** change `TransitionDuration` on one
-    instance only -> the other keeps its own speed (proves the value is read
-    per instance, not from the class default).
+ instance only -> the other keeps its own speed (proves the value is read
+ per instance, not from the class default).
 
 ---
 
@@ -677,19 +677,19 @@ py -3 Scripts\_probe_saw_all.py
 What to look for in the export:
 
 - `ActivateSaw` `Select` (Vector): `Option 1` linked to `SweepStart`'s
-  `RelativeLocation`, `Option 0` to `TrapRoot`'s, `Index` to `bMovable`.
+ `RelativeLocation`, `Option 0` to `TrapRoot`'s, `Index` to `bMovable`.
 - `Set TargetLocation` linked to `SweepEnd`'s `RelativeLocation`.
 - `Set SweepProgress` linked to the `SelectFloat` result - not to a `0.0`
-  literal.
+ literal.
 - `ActivateSaw` contains **no** `Set Relative Location` call. If it does, the
-  blade will jump to `SweepStart` on activation - that was the open bug.
+ blade will jump to `SweepStart` on activation - that was the open bug.
 - The phase chain: `Subtract(SweepEnd, SweepStart)`, `Subtract(TrapRoot,
-  SweepStart)`, two `DotProduct`s, `Max(x, 0.01)`, `Divide`, `FClamp(0,1)`,
-  `2 - A0`, `SelectFloat`.
+ SweepStart)`, two `DotProduct`s, `Max(x, 0.01)`, `Divide`, `FClamp(0,1)`,
+ `2 - A0`, `SelectFloat`.
 - `SelectFloat.bPickA` = `bSweepTowardEnd`, with `A = A0` and `B = 2 - A0`
-  (true returns `A`; the two are easy to swap).
+ (true returns `A`; the two are easy to swap).
 - The tick gate is `AND(bActive, bMovable)`, and the two `VLerp` nodes take
-  `StartLocation`/`TargetLocation` and `StartScale3D`/`TargetScale3D`.
+ `StartLocation`/`TargetLocation` and `StartScale3D`/`TargetScale3D`.
 - No exec path from `ActivateSaw` reaches `FinishSawMorph`.
 
 `_probe_saw_speed.py` is the functional test: a correct sweep prints samples
@@ -731,38 +731,38 @@ printed a reversal every ~10 ms.
 ## 10. Design notes
 
 - **One class, per-instance data.** No per-level saw Blueprint copies. The
-  placed actor owns `bStartHidden`, `bActivateOnPlayerNear`, `bMovable`,
-  `bPingPong`, `bSweepTowardEnd`, `StartScale`, `TargetScale`,
-  `TransitionDuration` and the two sweep gizmos.
+ placed actor owns `bStartHidden`, `bActivateOnPlayerNear`, `bMovable`,
+ `bPingPong`, `bSweepTowardEnd`, `StartScale`, `TargetScale`,
+ `TransitionDuration` and the two sweep gizmos.
 - **The lethal gate stays in `BP_TrapBase`.** The child never calls `Kill` or
-  `Apply Damage`; this is what keeps the enemy/bullet trap contract intact.
+ `Apply Damage`; this is what keeps the enemy/bullet trap contract intact.
 - **Reveal and damage are different volumes.** `RevealBox` is a proximity
-  sensor; `Trigger` is the lethal hitbox. Do not make one volume do both, or a
-  hidden saw becomes lethal before it is shown.
+ sensor; `Trigger` is the lethal hitbox. Do not make one volume do both, or a
+ hidden saw becomes lethal before it is shown.
 - **`TrapRoot` is the animation pivot.** `Sprite` and `Trigger` are its
-  children. Scaling it grows the visual and the hitbox together; moving it
-  moves both - which is exactly what makes a sweeping saw lethal along its
-  whole line.
+ children. Scaling it grows the visual and the hitbox together; moving it
+ moves both - which is exactly what makes a sweeping saw lethal along its
+ whole line.
 - **Two gizmos beat an offset number.** `SweepStart`/`SweepEnd` are draggable
-  per instance, so a designer can place a rail without editing defaults, and a
-  zero-length sweep (`Start == End`) is a valid static pose.
+ per instance, so a designer can place a rail without editing defaults, and a
+ zero-length sweep (`Start == End`) is a valid static pose.
 - **The blade starts where it was placed.** The projection turns "where is the
-  actor?" into a phase on the rail, so activation never rewrites the transform.
-  The one thing the designer must respect is that the blade sits **on** the
-  line; off it, the clamp + first lerp produce a small perpendicular hop.
+ actor?" into a phase on the rail, so activation never rewrites the transform.
+ The one thing the designer must respect is that the blade sits **on** the
+ line; off it, the clamp + first lerp produce a small perpendicular hop.
 - **A triangle wave beats a state machine.** One accumulator, two `Fmod`s and
-  two `Select`s replace `bTransitioning`, `MorphElapsed`, `MorphAlpha` and a
-  finish callback. There is no edge case where the "end" fires every frame.
+ two `Select`s replace `bTransitioning`, `MorphElapsed`, `MorphAlpha` and a
+ finish callback. There is no edge case where the "end" fires every frame.
 - **Tick cost is negligible.** The branch resolves on two bools before any
-  float work, so a static saw costs one `AND` and one branch per frame. Twenty
-  sweeping saws cost less than one particle system at this scale.
+ float work, so a static saw costs one `AND` and one branch per frame. Twenty
+ sweeping saws cost less than one particle system at this scale.
 - **The off frame is real art, not a placeholder.** `FLB_Saw` frame 0 is
-  pixel-identical to `SPR_SawOff`, so the same component can show the still
-  blade and the spin.
+ pixel-identical to `SPR_SawOff`, so the same component can show the still
+ blade and the spin.
 - **Python cannot build the graphs.** `BlueprintFactory` can create the asset
-  and set `BP_TrapBase` as parent, but this UE 4.27 build exposes no SCS
-  component, variable, or K2-node creation API. The guide is the
-  implementation; the export probes are the safety net.
+ and set `BP_TrapBase` as parent, but this UE 4.27 build exposes no SCS
+ component, variable, or K2-node creation API. The guide is the
+ implementation; the export probes are the safety net.
 
 ---
 
@@ -771,21 +771,21 @@ printed a reversal every ~10 ms.
 Three separate faults were behind the reports in this document:
 
 1. **The morph composite's tunnels were duplicated.** `SawTick_Morph` exposed
-   two float inputs, `B` and `DeltaSeconds`; the inner `Add` read one of them.
-   Whichever one was wired, the runtime showed `MorphElapsed = 0.000` next to
-   `MorphAlpha = 0.167` and a blade that flipped between the two endpoints
-   every ~10 ms. A hand-built composite has one input; this was a paste
-   artifact.
+ two float inputs, `B` and `DeltaSeconds`; the inner `Add` read one of them.
+ Whichever one was wired, the runtime showed `MorphElapsed = 0.000` next to
+ `MorphAlpha = 0.167` and a blade that flipped between the two endpoints
+ every ~10 ms. A hand-built composite has one input; this was a paste
+ artifact.
 2. **The `Select` in `ActivateSaw` was inverted.** `Option 1` is the true side,
-   and it held `StartLocation`, so `bMovable = true` selected "stay where you
-   are" as the target, while the instance's `TransitionDuration` was still
-   `0.0` (a fresh instance default), which took the "finish immediately"
-   branch anyway.
+ and it held `StartLocation`, so `bMovable = true` selected "stay where you
+ are" as the target, while the instance's `TransitionDuration` was still
+ `0.0` (a fresh instance default), which took the "finish immediately"
+ branch anyway.
 3. **`ActivateSaw` snapped the blade to `SweepStart`.** A plain
-   `TrapRoot -> Set Relative Location (StartLocation)` call (not a branch) ran on
-   every activation, so a saw placed anywhere except on the start gizmo
-   teleported the moment `RevealBox` fired. It is deleted; `ActivateSaw` now
-   seeds `SweepProgress` from the blade's own phase instead (5.1).
+ `TrapRoot -> Set Relative Location (StartLocation)` call (not a branch) ran on
+ every activation, so a saw placed anywhere except on the start gizmo
+ teleported the moment `RevealBox` fired. It is deleted; `ActivateSaw` now
+ seeds `SweepProgress` from the blade's own phase instead (5.1).
 
 The fix for the first two was to stop repairing the composite and replace the
 movement with the tick triangle wave in section 5.5. The morph nodes remain in
@@ -810,9 +810,9 @@ The blade also spins from activation, because `Sprite -> Play` moved from
 ### Deferred ideas
 
 - **Multiple legs:** replace `SweepStart`/`SweepEnd` with an array of scene
-  components and an index, then walk the array with the same triangle alpha.
+ components and an index, then walk the array with the same triangle alpha.
 - **Per-instance easing:** feed `PingAlpha` through a curve before the `VLerp`
-  for an ease-in/out rail.
+ for an ease-in/out rail.
 - **External trigger:** keep `RevealBox` optional and let a corridor trigger
-  actor call `ActivateSaw` on one or more saws. The function is already public
-  and takes no arguments.
+ actor call `ActivateSaw` on one or more saws. The function is already public
+ and takes no arguments.

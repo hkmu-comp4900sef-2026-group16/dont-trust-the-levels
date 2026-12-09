@@ -9,7 +9,7 @@ system: what it does, how it is built, and how it was tested. Start with
 | Document | What it covers |
 |---|---|
 | [Structure.md](Structure.md) | Folder layout, naming standard, ownership rules, interfaces, rendering and automation notes |
-| [LfsLocking.md](LfsLocking.md) | Git LFS file locking — required setup for everyone editing assets |
+| [LfsLocking.md](LfsLocking.md) | Git LFS file locking - required setup for everyone editing assets |
 | [Paper2DArt.md](Paper2DArt.md) | Sprite/texture import settings and the Paper2D asset chain |
 
 ## Player, weapon and combat

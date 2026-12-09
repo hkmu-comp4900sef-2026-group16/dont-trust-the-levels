@@ -1,4 +1,4 @@
-﻿# Structure.md — Don't Trust The Levels
+# Structure.md - Don't Trust The Levels
 
 The asset-folder structure, naming standard, and ownership rules for this project.
 **Read this before creating or moving any asset.**
@@ -16,8 +16,8 @@ The asset-folder structure, naming standard, and ownership rules for this projec
 
 The previous project mixed both taxonomies: top-level folders were a mixture of asset
 *types* (`Background/`, `Characters/`, `Traps/`) and asset *classes* (`Blueprints/`,
-`Maps/`). The consequence was that one feature lived in two unrelated places — a trap's
-art in `Traps/`, its logic in `Blueprints/Traps/` — so no single person owned a trap.
+`Maps/`). The consequence was that one feature lived in two unrelated places - a trap's
+art in `Traps/`, its logic in `Blueprints/Traps/` - so no single person owned a trap.
 
 With six people each owning a technical pillar, **one pillar = one folder** is the only
 layout where "two people never edit the same asset" is enforceable.
@@ -87,15 +87,15 @@ Content/
 
 | Layer | Technique | Why |
 |---|---|---|
-| **Background** | **Tilemap** (`PaperTileMap`) | Pure decoration — no collision, no logic, ever. One component replaces ~86 sprite actors. |
+| **Background** | **Tilemap** (`PaperTileMap`) | Pure decoration - no collision, no logic, ever. One component replaces ~86 sprite actors. |
 | Floor | Actors (`PaperSpriteActor`) | Needs collision certainty; trap actors must align exactly with floor tiles. |
 | Walls | `BlockingVolume` | Proven pattern; simplest reliable collision. |
-| Traps | Actors (`BP_TrapBase` + children) | **Required** — see below. |
+| Traps | Actors (`BP_TrapBase` + children) | **Required** - see below. |
 | Items / doors | Actors | Per-object state and triggers. |
 
 ### Why traps cannot be tilemap tiles
 
-A tilemap is **one component** holding a grid of tile *indices* — the tiles are not
+A tilemap is **one component** holding a grid of tile *indices* - the tiles are not
 actors. There is therefore nothing to attach logic to: no per-tile overlap event, no
 per-tile timer, no per-tile state.
 
@@ -111,13 +111,13 @@ coordinates → looks up a side-table of trap tiles. That is fighting the engine
 is especially bad here because the project is **Blueprint-only** (no Windows SDK → no
 C++), where a per-tile manager is painful to write and maintain.
 
-By contrast one `BP_TrapBase` covers all 15 trap types via parameters — actor-shaped,
+By contrast one `BP_TrapBase` covers all 15 trap types via parameters - actor-shaped,
 which is what the design already is.
 
 **Conclusion:** tilemap for the background only. Revisit the floor *only* if tilemap
 collision is empirically proven to work AND a per-tile manager becomes necessary.
 
-### Tilemap setup — the exact numbers (verified working)
+### Tilemap setup - the exact numbers (verified working)
 
 Getting a tilemap to line up with the 100uu grid requires **three** values to agree.
 Getting any one wrong gives tiles that are the wrong size.
@@ -127,19 +127,19 @@ Getting any one wrong gives tiles that are the wrong size.
 | TileSet **tile_size** | **16 × 16** | the tile's size in *pixels* in the atlas |
 | TileMap **tile_width / tile_height** | **16 × 16** | must match the tileset's pixel size |
 | TileMapComponent **scale** | **6.25** | 16 px × 6.25 = **100 uu** |
-| TileMapActor **scale** | **1** | ⚠️ actor scale *multiplies* component scale |
+| TileMapActor **scale** | **1** | Note: actor scale *multiplies* component scale |
 
 **The two traps:**
 
 1. **Setting `tile_width = 100` looks like the fix but is wrong.** It changes the
-   *cell* size to 100uu while the tile *art* still renders at 1 px = 1 uu. Result:
-   large empty cells containing tiny tiles. Keep it at 16 and scale instead.
+ *cell* size to 100uu while the tile *art* still renders at 1 px = 1 uu. Result:
+ large empty cells containing tiny tiles. Keep it at 16 and scale instead.
 
 2. **Actor scale and component scale multiply.** Setting both to 6.25 gives
-   6.25 × 6.25 = 39× too big. Set the **actor** scale to 1 and the **component**
-   scale to 6.25.
+ 6.25 × 6.25 = 39× too big. Set the **actor** scale to 1 and the **component**
+ scale to 6.25.
 
-**Tile index formula** — the terrain atlas is 22 columns wide:
+**Tile index formula** - the terrain atlas is 22 columns wide:
 
 ```
 packed_tile_index = row * 22 + col
@@ -157,7 +157,7 @@ comp.set_tile(x, y, layer, info)
 comp.rebuild_collision()
 ```
 
-### Tilemap collision — NOT available from Python
+### Tilemap collision - NOT available from Python
 
 Verified empirically: painted tiles + `set_layer_collision(0, True)` +
 `rebuild_collision()` produce **no collision geometry**. Line traces pass straight
@@ -167,7 +167,7 @@ Collision lives in the tileset's **per-tile data**, which is empty by default an
 must be authored **by hand** in the Tile Set Editor → **Collision** tab. Python
 cannot create it: `SpriteGeometryShape.shape_type` is **read-only**.
 
-This is why the background is the only tilemap layer — it needs no collision.
+This is why the background is the only tilemap layer - it needs no collision.
 If tilemap collision is ever wanted for the floor, budget ~10 minutes of manual
 box-drawing per tileset.
 
@@ -179,7 +179,7 @@ collision is empirically proven to work AND a per-tile manager becomes necessary
 ## 3. Naming standard
 
 General rules (from the unit standard):
-- English names only — no spaces, diacritics, or special symbols
+- English names only - no spaces, diacritics, or special symbols
 - **PascalCase** for asset and folder names
 - Underscores `_` separate prefix, base name, and suffixes
 - **Two-digit** numbers for variants (`01`, `02`)
@@ -205,7 +205,7 @@ General rules (from the unit standard):
 | `TM_` | PaperTileMap | `TM_Background` |
 | `FXS_` | Niagara System | `FXS_Explosion` |
 | `PS_` | Cascade Particle System | `PS_Player_Dust` |
-| `SM_` / `SK_` | Static / Skeletal Mesh | *(unused — 2D game)* |
+| `SM_` / `SK_` | Static / Skeletal Mesh | *(unused - 2D game)* |
 
 ### Texture suffixes
 
@@ -224,7 +224,7 @@ All textures in this project are base-colour, so **every texture carries `_D`**.
 ### Why `SPR_` / `SPF_` / `FLB_`
 
 The unit standard reserves **`S_` for Sound Waves**. Our old convention used `S_` for
-**PaperSprite** — a direct collision (`S_Floor` reads as an audio file). The standard
+**PaperSprite** - a direct collision (`S_Floor` reads as an audio file). The standard
 defines no Paper2D prefixes at all, so we extend it: `SPR_`/`SPF_`/`FLB_`. This frees
 `S_` for audio and makes sprite assets unambiguous.
 
@@ -242,7 +242,7 @@ commands (`Scripts/make_paper2d_assets.py`). See `Docs/Enemies.md` for the
 enemy shells, the `BP_EnemyBase` contract, and the hand-built behaviour sheets;
 `Docs/EnemyAI.md` for the AI rules; `Docs/EnemyPlacement.md` for level
 placement; and `Docs/EnemyWorkPlan.md` for the three-slot execution split
-(A1/A2/C — Owner B was retired on 4 Nov 2026 and its assets moved to A2).
+(A1/A2/C - Owner B was retired on 4 Nov 2026 and its assets moved to A2).
 
 ---
 
@@ -260,9 +260,9 @@ placement; and `Docs/EnemyWorkPlan.md` for the three-slot execution split
 **Rules:**
 1. **Never two people in the same asset.** One `.uasset`/`.umap` has exactly one owner.
 2. Work only in **your pillar's folder** (and your own level map).
-3. Levels reference Blueprints **by class** — a trap fix never breaks a map.
+3. Levels reference Blueprints **by class** - a trap fix never breaks a map.
 4. `Core/` is shared: changes need the owner's agreement (pillar 1).
-5. Commit with the **editor closed** — `.uasset` files lock while open.
+5. Commit with the **editor closed** - `.uasset` files lock while open.
 
 ---
 
@@ -289,7 +289,7 @@ Reference for the migration from `DontTrustTheFloor`.
 | `BP_TrapBase` | `BP_TrapBase` *(unchanged)* | `Traps/Blueprints` |
 | `Room_000` (old project) | `L_Level_01` | `Levels` |
 
-`SPF_Player_Run_00..11` already satisfies the two-digit rule — no renumbering needed.
+`SPF_Player_Run_00..11` already satisfies the two-digit rule - no renumbering needed.
 
 ---
 
@@ -304,14 +304,14 @@ and a side-scroller camera. We keep it while building, then migrate:
 4. Build `L_Level_01` in `Levels/`
 5. **Then** delete `Content/2DSideScroller/` and `Content/2DSideScrollerBP/`
 
-Do not delete the template folders early — the character and GameMode are still in use.
+Do not delete the template folders early - the character and GameMode are still in use.
 
 ---
 
 ## 7. Open decisions
 
-- **`Environment/` owner:** assigned to pillar 5 (level design) — it has no dedicated
-  pillar in the work-allocation table.
+- **`Environment/` owner:** assigned to pillar 5 (level design) - it has no dedicated
+ pillar in the work-allocation table.
 
 **Resolved:** `BP_Player` inherits from **`PaperCharacter`** directly (not the template
 character). The template is to be deleted, so nothing may depend on it.
@@ -321,13 +321,13 @@ character). The template is to be deleted, so nothing may depend on it.
 ## 8. Practical notes
 
 - **Empty folders do not survive git.** Add a `.gitkeep` to any folder that must exist
-  before it has assets.
+ before it has assets.
 - **Junction:** `C:\dtl` → project root. Use it in scripts and shell commands to keep
-  paths short (Windows `MAX_PATH` is 260; the long path already costs 144).
+ paths short (Windows `MAX_PATH` is 260; the long path already costs 144).
 - **Remote-execution guard:** `Scripts/ue_remote.py` refuses to run unless the connected
-  editor has **this** project open. Multicast discovery finds *any* editor on the machine,
-  so an unguarded script can write foreign asset paths into the wrong project. Always
-  pass `expected_project="DontTrustTheLevels"`.
+ editor has **this** project open. Multicast discovery finds *any* editor on the machine,
+ so an unguarded script can write foreign asset paths into the wrong project. Always
+ pass `expected_project="DontTrustTheLevels"`.
 
 ---
 
@@ -421,14 +421,14 @@ player-equality gate on `BP_KillVolume`.
 
 ---
 
-## 10. Rendering — 2D pixel art in UE4
+## 10. Rendering - 2D pixel art in UE4
 
 Getting crisp, evenly-lit pixel art needs five things. Miss one and it looks wrong.
 
 **Do §10.1 first.** It is the single biggest cause of blurry pixel art, and we
-found it last — after chasing ortho widths and texture filters for hours.
+found it last - after chasing ortho widths and texture filters for hours.
 
-### 10.1 Anti-aliasing — THE biggest cause of blur
+### 10.1 Anti-aliasing - THE biggest cause of blur
 
 **UE4 defaults to TemporalAA, which is designed for 3D and actively ruins pixel art.**
 
@@ -445,10 +445,10 @@ r.DefaultFeature.AntiAliasing=0
 
 | Method | Value | Verdict |
 |---|---|---|
-| **None** | `0` | ✅ **crispest — use this** |
-| FXAA | `1` | ⚠️ still softens edges |
-| TemporalAA | `2` | ❌ **UE4 default — the blur** |
-| MSAA | `3` | ⚠️ works, costs performance |
+| **None** | `0` | **crispest - use this** |
+| FXAA | `1` | Note: still softens edges |
+| TemporalAA | `2` | ❌ **UE4 default - the blur** |
+| MSAA | `3` | Note: works, costs performance |
 
 Expect slight shimmer on thin lines while moving. That is the correct trade for
 crisp pixels.
@@ -462,7 +462,7 @@ crisp pixels.
 | Mip Gen | `TMGS_NO_MIPMAPS` (No Mipmaps) |
 | sRGB | on |
 
-### 10.3 Vignette — the "some parts darker" problem
+### 10.3 Vignette - the "some parts darker" problem
 
 UE4 enables a **vignette** by default (`vignette_intensity = 0.4`), which darkens the
 screen edges relative to the centre. On a uniform floor this reads as shading that
@@ -478,14 +478,14 @@ auto_exposure_bias   = 0.0    override ✓
 motion_blur_amount   = 0.0    override ✓
 ```
 
-⚠️ **The `override_*` flags must be set to `True`** — without them the volume's values
+Note: **The `override_*` flags must be set to `True`** - without them the volume's values
 are ignored.
 
-⚠️ **An unbound volume OVERRIDES project renderer settings.** So set bloom etc. *in the
-volume*, not only in `DefaultEngine.ini` — otherwise the volume silently re-enables
+Note: **An unbound volume OVERRIDES project renderer settings.** So set bloom etc. *in the
+volume*, not only in `DefaultEngine.ini` - otherwise the volume silently re-enables
 what the config disabled.
 
-⚠️ **`r.DefaultFeature.Vignette` is not a real cvar in 4.27.** Adding it to the config
+Note: **`r.DefaultFeature.Vignette` is not a real cvar in 4.27.** Adding it to the config
 does nothing. The vignette is applied by the tonemapper; a volume is the way to control it.
 
 ### 10.4 Exposure and bloom (config)
@@ -503,7 +503,7 @@ r.DefaultFeature.AmbientOcclusion=False
 tonemapping. In a level with no lights or sky the scene is mostly black, so
 auto-exposure cranks up and blows out the sprites.
 
-### 10.5 Pixel-perfect scaling — the "blurry" problem
+### 10.5 Pixel-perfect scaling - the "blurry" problem
 
 Crispness requires **whole-number screen pixels per texel**:
 
@@ -528,18 +528,18 @@ px_per_texel = 1920 / (ortho_width / 100 * 16)
 | 30 tiles | 3000 | 4.00 |
 | 40 tiles | 4000 | 3.00 |
 
-⚠️ **A 16-tile room (ortho 1600) gives 7.50 px/texel — fractional, so it shimmers.**
-⚠️ **A 32-tile room (ortho 3200) gives 3.75 — also fractional.**
+Note: **A 16-tile room (ortho 1600) gives 7.50 px/texel - fractional, so it shimmers.**
+Note: **A 32-tile room (ortho 3200) gives 3.75 - also fractional.**
 
 **Design rooms at 15, 20, 24, 30 or 40 tiles wide** to stay pixel-perfect.
 
-### 10.6 Verifying rendering effects — a trap
+### 10.6 Verifying rendering effects - a trap
 
 **Automation screenshots cannot show post-process effects.** The default gameplay
 screenshot options set `disable_tonemapping: True`, and the vignette is applied by the
 tonemapper. So a scripted screenshot will show a uniform floor while PIE shows shading.
 
-**To check a post-process effect, look at PIE directly** — or disable tonemapping in
+**To check a post-process effect, look at PIE directly** - or disable tonemapping in
 the screenshot options.
 
 ---
@@ -550,7 +550,7 @@ the screenshot options.
 used to live in `Scripts/` (tracked); they were untracked in
 `57caa67` ("stop tracking Scripts tooling") and the folder is now gitignored.
 This section is retained as the record of what engine automation could and
-could not do — relevant to anyone rebuilding that tooling.
+could not do - relevant to anyone rebuilding that tooling.
 
 **What Python can do:**
 
